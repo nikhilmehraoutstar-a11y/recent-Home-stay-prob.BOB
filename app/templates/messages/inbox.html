@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Messages — {{ settings.app_name }}{% endblock %}
+{% block content %}
+<div class="max-w-3xl mx-auto">
+  <h1 class="text-2xl font-bold mb-6">Messages</h1>
+  {% if threads %}
+    <div class="bg-white rounded-2xl border border-gray-200 divide-y divide-gray-100">
+      {% for th in threads %}
+        <a href="/messages/{{ th.other.id }}" class="p-4 flex items-center justify-between hover:bg-gray-50 block">
+          <div>
+            <p class="font-semibold text-gray-900">
+              {{ th.other.full_name }}
+              {% if th.unread > 0 %}
+                <span class="ml-2 bg-rose-600 text-white text-xs px-2 py-0.5 rounded-full">{{ th.unread }} new</span>
+              {% endif %}
+            </p>
+            <p class="text-sm text-gray-500 line-clamp-1 mt-0.5">{{ th.last_message.body }}</p>
+          </div>
+          <span class="text-xs text-gray-400">{{ th.last_message.created_at.strftime('%b %d') }}</span>
+        </a>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="bg-white p-12 rounded-2xl border border-gray-200 text-center text-gray-500 text-sm">
+      No conversations yet. Message a host from any listing page!
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

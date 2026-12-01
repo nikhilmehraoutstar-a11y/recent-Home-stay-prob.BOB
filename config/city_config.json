@@ -1,0 +1,32 @@
+{
+  "city_name": "Jabalpur",
+  "region_or_state": "Madhya Pradesh",
+  "country_code": "IN",
+  "currency": "INR",
+  "currency_symbol": "₹",
+  "language": "en",
+  "supported_languages": ["en", "es"],
+  "default_map_center": {
+    "lat": 23.1815,
+    "lng": 79.9864,
+    "zoom": 12
+  },
+  "tax_rules": {
+    "tax_label": "GST / Local Lodging Tax",
+    "transient_occupancy_tax_rate": 0.12,
+    "sales_or_vat_rate": 0.0,
+    "platform_service_fee_rate": 0.10,
+    "host_commission_rate": 0.03,
+    "apply_tax_to_cleaning_fee": true
+  },
+  "regulations": {
+    "require_str_permit": false,
+    "permit_label": "Local Registration / GSTIN (if applicable)",
+    "max_nights_per_year": null,
+    "max_guests_per_bedroom": 3,
+    "min_stay_nights": 1,
+    "max_stay_nights": 30,
+    "require_admin_listing_approval": false,
+    "compliance_notice": "Hosts in Jabalpur, Madhya Pradesh are responsible for local municipal registration, guest ID/Sarai verification, fire safety, and applicable Indian GST rules. Verify requirements with local authorities."
+  }
+}

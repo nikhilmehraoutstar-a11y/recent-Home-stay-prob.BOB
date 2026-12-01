@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Account — {{ settings.app_name }}{% endblock %}
+{% block content %}
+<div class="max-w-xl mx-auto bg-white p-8 rounded-2xl border border-gray-200">
+  <h1 class="text-2xl font-bold mb-1">Account Settings</h1>
+  <p class="text-sm text-gray-500 mb-6">{{ user.email }} · Role: <span class="font-semibold uppercase">{{ user.role }}</span></p>
+
+  {% if saved %}
+    <div class="mb-4 p-3 bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm rounded-lg">Profile updated.</div>
+  {% endif %}
+
+  <form method="post" action="/account" class="space-y-4">
+    <div>
+      <label class="block text-sm font-medium text-gray-700 mb-1">Full name</label>
+      <input type="text" name="full_name" value="{{ user.full_name }}" required class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm" />
+    </div>
+    <div>
+      <label class="block text-sm font-medium text-gray-700 mb-1">Phone</label>
+      <input type="text" name="phone" value="{{ user.phone }}" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm" />
+    </div>
+    <div>
+      <label class="block text-sm font-medium text-gray-700 mb-1">Bio</label>
+      <textarea name="bio" rows="3" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm">{{ user.bio }}</textarea>
+    </div>
+    {% if user.role == 'guest' %}
+      <label class="flex items-center gap-2 text-sm text-gray-700">
+        <input type="checkbox" name="become_host" value="1" class="rounded" />
+        <span>Enable Host capabilities so I can list rooms or properties</span>
+      </label>
+    {% endif %}
+    <button type="submit" class="bg-rose-600 text-white px-5 py-2.5 rounded-lg text-sm font-semibold hover:bg-rose-700">
+      Save Changes
+    </button>
+  </form>
+</div>
+{% endblock %}

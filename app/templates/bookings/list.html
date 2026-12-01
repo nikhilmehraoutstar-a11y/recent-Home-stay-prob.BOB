@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}My Trips — {{ settings.app_name }}{% endblock %}
+{% block content %}
+<h1 class="text-2xl font-bold mb-6">My Trips &amp; Bookings</h1>
+
+{% if confirmed_id %}
+  <div class="mb-6 p-4 bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-xl text-sm">
+    Booking #{{ confirmed_id }} payment received! Check your email (or server logs in dev mode) for confirmation details.
+  </div>
+{% endif %}
+
+{% if bookings %}
+  <div class="space-y-4">
+    {% for b in bookings %}
+      <div class="bg-white p-5 rounded-2xl border border-gray-200 flex flex-col md:flex-row gap-5 justify-between">
+        <div class="flex gap-4">
+          <img src="{{ b.listing.primary_photo_url }}" alt="{{ b.listing.title }}" class="w-28 h-24 object-cover rounded-xl bg-gray-100 shrink-0" />
+          <div>
+            <a href="/listings/{{ b.listing_id }}" class="font-semibold text-lg text-gray-900 hover:text-rose-600">{{ b.listing.title }}</a>
+            <p class="text-sm text-gray-500">{{ b.check_in }} → {{ b.check_out }} · {{ b.nights }} night(s) · {{ b.num_guests }} guest(s)</p>
+            <p class="text-sm font-semibold mt-1">{{ format_money(b.total_cents) }} <span class="text-xs font-normal text-gray-500">({{ b.payment_status }})</span></p>
+            <span class="inline-block mt-2 text-xs font-semibold px-2.5 py-0.5 rounded-full
+              {% if b.status in ('confirmed', 'completed') %}bg-emerald-100 text-emerald-800
+              {% elif b.status in ('pending_host', 'pending_payment') %}bg-amber-100 text-amber-800
+              {% else %}bg-gray-100 text-gray-700{% endif %}">
+              {{ b.status.replace('_', ' ').title() }}
+            </span>
+          </div>
+        </div>
+
+        <div class="flex flex-col justify-between items-end gap-2">
+          <div class="flex gap-2">
+            <a href="/messages/{{ b.listing.host_id }}?listing_id={{ b.listing_id }}"
+               class="px-3 py-1.5 rounded-lg border border-gray-300 text-xs font-medium hover:bg-gray-50">
+              Message Host
+            </a>
+            {% if b.status == 'pending_payment' %}
+              <a href="/bookings/{{ b.id }}/checkout" class="px-3 py-1.5 rounded-lg bg-rose-600 text-white text-xs font-semibold hover:bg-rose-700">
+                Complete Payment
+              </a>
+            {% endif %}
+            {% if b.status in ('pending_payment', 'pending_host', 'confirmed') %}
+              <form method="post" action="/bookings/{{ b.id }}/cancel">
+                <button type="submit" class="px-3 py-1.5 rounded-lg border border-red-200 text-red-600 text-xs font-medium hover:bg-red-50">
+                  Cancel
+                </button>
+              </form>
+            {% endif %}
+          </div>
+
+          {% if b.status in ('confirmed', 'completed') and not b.review %}
+            <form method="post" action="/bookings/{{ b.id }}/review" class="flex flex-wrap items-center gap-2 mt-2">
+              <select name="rating" class="border border-gray-300 rounded-lg px-2 py-1 text-xs">
+                <option value="5">★★★★★ (5)</option>
+                <option value="4">★★★★ (4)</option>
+                <option value="3">★★★ (3)</option>
+                <option value="2">★★ (2)</option>
+                <option value="1">★ (1)</option>
+              </select>
+              <input type="text" name="comment" placeholder="Leave a review..." required class="border border-gray-300 rounded-lg px-2.5 py-1 text-xs" />
+              <button type="submit" class="bg-gray-900 text-white px-3 py-1 rounded-lg text-xs font-medium hover:bg-gray-800">
+                Post Review
+              </button>
+            </form>
+          {% elif b.review %}
+            <span class="text-xs text-gray-500">Reviewed: {{ '★' * b.review.rating }}</span>
+          {% endif %}
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="bg-white p-12 rounded-2xl border border-gray-200 text-center">
+    <p class="text-gray-600 mb-3">You have no bookings yet.</p>
+    <a href="/" class="text-rose-600 font-semibold text-sm hover:underline">Explore local stays</a>
+  </div>
+{% endif %}
+{% endblock %}
