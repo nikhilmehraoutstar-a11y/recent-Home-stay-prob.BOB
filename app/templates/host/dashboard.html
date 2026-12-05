@@ -6,7 +6,7 @@
     <h1 class="text-2xl font-bold">Host Dashboard</h1>
     <p class="text-sm text-gray-500">Manage properties, calendars, booking requests, and earnings.</p>
   </div>
-  <a href="/host/listings/new" class="bg-rose-600 text-white px-5 py-2.5 rounded-xl text-sm font-semibold hover:bg-rose-700 text-center">
+  <a href="/host/listings/new" class="btn-olive px-5 py-2.5 rounded-xl text-sm font-semibold text-center">
     + Add New Listing
   </a>
 </div>
@@ -62,7 +62,7 @@
           <img src="{{ l.primary_photo_url }}" alt="{{ l.title }}" class="w-24 h-24 object-cover rounded-xl bg-gray-100 shrink-0" />
           <div class="flex-1">
             <div class="flex items-start justify-between">
-              <a href="/listings/{{ l.id }}" class="font-semibold text-gray-900 hover:text-rose-600">{{ l.title }}</a>
+              <a href="/listings/{{ l.id }}" class="font-semibold text-[#0b0c0a] hover:text-[#666b2c]">{{ l.title }}</a>
               <span class="text-xs px-2 py-0.5 rounded-full bg-gray-100 text-gray-700">{{ l.status }}</span>
             </div>
             <p class="text-sm text-gray-500">{{ format_money(l.price_per_night_cents) }} / night · {{ l.neighborhood or l.city }}</p>
@@ -98,7 +98,7 @@
         {% for b in bookings %}
           <tr>
             <td class="px-4 py-3">
-              <a href="/messages/{{ b.guest_id }}" class="text-rose-600 hover:underline">{{ b.guest.full_name }}</a>
+              <a href="/messages/{{ b.guest_id }}" class="text-[#666b2c] hover:underline">{{ b.guest.full_name }}</a>
             </td>
             <td class="px-4 py-3">{{ b.listing.title }}</td>
             <td class="px-4 py-3">{{ b.check_in }} → {{ b.check_out }}</td>

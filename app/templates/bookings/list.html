@@ -16,7 +16,7 @@
         <div class="flex gap-4">
           <img src="{{ b.listing.primary_photo_url }}" alt="{{ b.listing.title }}" class="w-28 h-24 object-cover rounded-xl bg-gray-100 shrink-0" />
           <div>
-            <a href="/listings/{{ b.listing_id }}" class="font-semibold text-lg text-gray-900 hover:text-rose-600">{{ b.listing.title }}</a>
+            <a href="/listings/{{ b.listing_id }}" class="font-semibold text-lg text-[#0b0c0a] hover:text-[#666b2c]">{{ b.listing.title }}</a>
             <p class="text-sm text-gray-500">{{ b.check_in }} → {{ b.check_out }} · {{ b.nights }} night(s) · {{ b.num_guests }} guest(s)</p>
             <p class="text-sm font-semibold mt-1">{{ format_money(b.total_cents) }} <span class="text-xs font-normal text-gray-500">({{ b.payment_status }})</span></p>
             <span class="inline-block mt-2 text-xs font-semibold px-2.5 py-0.5 rounded-full
@@ -35,7 +35,7 @@
               Message Host
             </a>
             {% if b.status == 'pending_payment' %}
-              <a href="/bookings/{{ b.id }}/checkout" class="px-3 py-1.5 rounded-lg bg-rose-600 text-white text-xs font-semibold hover:bg-rose-700">
+              <a href="/bookings/{{ b.id }}/checkout" class="px-3 py-1.5 rounded-lg btn-olive text-xs font-semibold">
                 Complete Payment
               </a>
             {% endif %}
@@ -72,7 +72,7 @@
 {% else %}
   <div class="bg-white p-12 rounded-2xl border border-gray-200 text-center">
     <p class="text-gray-600 mb-3">You have no bookings yet.</p>
-    <a href="/" class="text-rose-600 font-semibold text-sm hover:underline">Explore local stays</a>
+    <a href="/" class="text-[#666b2c] font-semibold text-sm hover:underline">Explore local stays</a>
   </div>
 {% endif %}
 {% endblock %}

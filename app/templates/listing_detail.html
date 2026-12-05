@@ -66,7 +66,7 @@
         <p class="text-xs mt-2">Provider: {{ maps_provider }}{% if not maps_api_key or 'placeholder' in maps_api_key %} (using OpenStreetMap link){% endif %}</p>
         <a target="_blank" rel="noopener"
            href="https://www.openstreetmap.org/?mlat={{ listing.latitude }}&mlon={{ listing.longitude }}#map=15/{{ listing.latitude }}/{{ listing.longitude }}"
-           class="mt-3 text-rose-600 font-medium hover:underline">Open in OpenStreetMap ↗</a>
+           class="mt-3 text-[#666b2c] font-semibold hover:underline">Open in OpenStreetMap ↗</a>
       </div>
     {% endif %}
   </div>
@@ -203,7 +203,7 @@
               <input type="hidden" name="num_guests" value="{{ guests }}" />
               <textarea name="guest_note" rows="2" placeholder="Note to host (optional)"
                         class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm"></textarea>
-              <button type="submit" class="w-full bg-rose-600 text-white py-3 rounded-xl font-semibold hover:bg-rose-700">
+              <button type="submit" class="w-full btn-olive py-3 rounded-xl font-semibold">
                 {% if listing.instant_book %}{{ t.reserve }} &amp; Pay{% else %}Request to Book{% endif %}
               </button>
             </form>

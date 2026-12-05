@@ -1,88 +1,317 @@
 {% extends "base.html" %}
-{% block content %}
-<section class="mb-8">
-  <h1 class="text-3xl font-bold text-gray-900 mb-2">{{ t.tagline }} in {{ settings.city_name }}</h1>
-  <p class="text-gray-600 mb-6">Verified local stays, private rooms, and boutique hotel rooms.</p>
 
-  <form method="get" action="/" class="bg-white p-4 rounded-2xl shadow-sm border border-gray-200 grid grid-cols-1 md:grid-cols-6 gap-3 items-end">
+{% block full_bleed_top %}
+<!-- 1. Full-Bleed Hero Section -->
+<section class="sj-hero" aria-label="StayJabalpur Hero">
+  <img src="/static/images/hero-jabalpur.svg"
+       alt="Scenic Bhedaghat marble cliffs and Narmada river valley in Jabalpur"
+       class="sj-hero-bg" />
+  <div class="sj-hero-scrim" aria-hidden="true"></div>
+
+  <div class="relative z-10 max-w-4xl mx-auto px-4 sm:px-6 text-center text-white py-16">
+    <span class="sj-pill mb-5 !bg-[#0b0c0a]/85 border border-white/15" data-reveal data-reveal-delay="0">
+      <span>●</span>
+      <span>{{ settings.city_name }}, {{ settings.city_config.get('region_or_state', 'Madhya Pradesh') }}</span>
+    </span>
+
+    <h1 class="sj-display text-4xl sm:text-5xl md:text-6xl lg:text-7xl text-white drop-shadow-sm" data-reveal data-reveal-delay="90">
+      STAY IN THE HEART OF {{ settings.city_name|upper }}
+    </h1>
+
+    <p class="mt-5 text-base sm:text-lg text-white/90 max-w-2xl mx-auto font-normal leading-relaxed" data-reveal data-reveal-delay="180">
+      {{ t.tagline }} — from Civil Lines heritage lofts to Wright Town boutique hotel rooms and tranquil garden guesthouses.
+    </p>
+
+    <div class="mt-8 flex flex-wrap items-center justify-center gap-3.5" data-reveal data-reveal-delay="260">
+      <a href="#explore-stays"
+         class="btn-olive-glass px-8 py-3.5 rounded-full text-sm font-bold tracking-wider uppercase">
+        Explore Stays
+      </a>
+      {% if not user or user.role == 'guest' %}
+        <a href="/register"
+           class="px-7 py-3.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/30 text-white text-sm font-semibold transition-colors">
+          List Your Property
+        </a>
+      {% else %}
+        <a href="/host"
+           class="px-7 py-3.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/30 text-white text-sm font-semibold transition-colors">
+          Host Dashboard
+        </a>
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+<!-- 2. Pale Sage-Olive Editorial Showcase Section -->
+<section class="sj-editorial py-14 sm:py-20" aria-label="Curated Jabalpur Stays Showcase">
+  <!-- Botanical Foliage Left Accent -->
+  <svg class="sj-foliage-left" viewBox="0 0 220 760" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <path d="M10 40 C95 85 130 165 65 255 C15 190 -10 110 10 40 Z" fill="#666b2c"/>
+    <path d="M-10 210 C85 235 160 315 110 420 C30 375 -20 295 -10 210 Z" fill="#4f5420"/>
+    <path d="M15 415 C115 440 165 525 105 630 C35 585 -5 500 15 415 Z" fill="#666b2c"/>
+    <path d="M-15 595 C75 615 135 685 85 755 C20 725 -20 660 -15 595 Z" fill="#3a3f18"/>
+  </svg>
+  <!-- Botanical Foliage Right Accent -->
+  <svg class="sj-foliage-right" viewBox="0 0 220 760" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <path d="M10 40 C95 85 130 165 65 255 C15 190 -10 110 10 40 Z" fill="#666b2c"/>
+    <path d="M-10 210 C85 235 160 315 110 420 C30 375 -20 295 -10 210 Z" fill="#4f5420"/>
+    <path d="M15 415 C115 440 165 525 105 630 C35 585 -5 500 15 415 Z" fill="#666b2c"/>
+    <path d="M-15 595 C75 615 135 685 85 755 C20 725 -20 660 -15 595 Z" fill="#3a3f18"/>
+  </svg>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    {% set curated_cards = [
+      {
+        "title": "Bhedaghat Marble Escapes",
+        "subtitle": "22 km from Center",
+        "badge": "Ghats & Cliffs",
+        "href": "/?q=Vijay+Nagar#explore-stays",
+        "img": "/static/images/stay-bhedaghat.svg"
+      },
+      {
+        "title": "Dumna Forest Retreats",
+        "subtitle": "Nature Reserve Edge",
+        "badge": "Eco Stays",
+        "href": "/?property_type=guesthouse#explore-stays",
+        "img": "/static/images/stay-dundri.svg"
+      },
+      {
+        "title": "Bargi Lakeside Suites",
+        "subtitle": "Weekend Calm",
+        "badge": "Boutique Rooms",
+        "href": "/?property_type=hotel_room#explore-stays",
+        "img": "/static/images/stay-bargi.svg"
+      },
+      {
+        "title": "Civil Lines Heritage",
+        "subtitle": "Walkable Cafes",
+        "badge": "Central JBP",
+        "href": "/?q=Civil+Lines#explore-stays",
+        "img": "/static/uploads/sample_1.svg"
+      },
+      {
+        "title": "Wright Town Hotels",
+        "subtitle": "24h Concierge",
+        "badge": "Hotel Rooms",
+        "href": "/?q=Wright+Town#explore-stays",
+        "img": "/static/uploads/sample_2.svg"
+      },
+      {
+        "title": "Vijay Nagar Studios",
+        "subtitle": "Quiet & Modern",
+        "badge": "Entire Stays",
+        "href": "/?q=Vijay+Nagar#explore-stays",
+        "img": "/static/uploads/sample_3.svg"
+      }
+    ] %}
+
+    <div class="sj-showcase-grid">
+      <!-- Top Row: 4 Cards (or live listings first, then curated Jabalpur cards up to 6 total) -->
+      {% for idx in range(4) %}
+        {% if idx < listings|length %}
+          {% set item = listings[idx] %}
+          <a href="/listings/{{ item.id }}?check_in={{ check_in }}&check_out={{ check_out }}&guests={{ guests }}"
+             class="sj-portrait-card sj-showcase-card-top"
+             data-reveal
+             data-reveal-delay="{{ idx * 80 }}">
+            <img src="{{ item.primary_photo_url }}" alt="{{ item.title }}" loading="lazy" />
+            <div class="sj-card-scrim"></div>
+            <div class="absolute top-3 left-3 right-3 flex items-center justify-between gap-2">
+              <span class="sj-pill">{{ item.neighborhood or item.city }}</span>
+              {% if item.reviews %}
+                <span class="sj-pill">★ {{ item.average_rating }}</span>
+              {% endif %}
+            </div>
+            <div class="absolute bottom-4 left-4 right-4 text-white">
+              <p class="text-xs uppercase tracking-wider text-[#d4ddaa] font-semibold">
+                {{ format_money(item.price_per_night_cents) }} / {{ t.per_night }}
+              </p>
+              <h3 class="font-bold text-base leading-snug mt-1 line-clamp-2">{{ item.title }}</h3>
+            </div>
+          </a>
+        {% else %}
+          {% set card = curated_cards[idx] %}
+          <a href="{{ card.href }}"
+             class="sj-portrait-card sj-showcase-card-top"
+             data-reveal
+             data-reveal-delay="{{ idx * 80 }}">
+            <img src="{{ card.img }}" alt="{{ card.title }}" loading="lazy" />
+            <div class="sj-card-scrim"></div>
+            <div class="absolute top-3 left-3">
+              <span class="sj-pill">{{ card.badge }}</span>
+            </div>
+            <div class="absolute bottom-4 left-4 right-4 text-white">
+              <p class="text-xs uppercase tracking-wider text-[#d4ddaa] font-semibold">{{ card.subtitle }}</p>
+              <h3 class="font-bold text-base leading-snug mt-1">{{ card.title }}</h3>
+            </div>
+          </a>
+        {% endif %}
+      {% endfor %}
+
+      <!-- Lower-Left Display Heading & Tagline -->
+      <div class="sj-editorial-copy" data-reveal data-reveal-delay="140">
+        <span class="sj-pill mb-4">Curated Local Collection</span>
+        <h2 class="sj-display text-3xl sm:text-4xl xl:text-[2.65rem] text-[#0b0c0a]">
+          LOCAL ROOMS, CRAFTED FOR {{ settings.city_name|upper }}
+        </h2>
+        <p class="mt-4 text-sm sm:text-base text-[#272b1d] leading-relaxed max-w-md">
+          Every property is hosted locally across Jabalpur's most connected neighborhoods—transparent INR pricing, instant availability checks, and direct host messaging.
+        </p>
+        <div class="mt-6 flex flex-wrap gap-3">
+          <a href="#explore-stays" class="btn-olive px-6 py-3 rounded-full text-xs sm:text-sm font-bold uppercase tracking-wider">
+            Search All Rooms
+          </a>
+          <a href="/host/listings/new" class="px-5 py-3 rounded-full border border-[#0b0c0a]/30 text-[#0b0c0a] text-xs sm:text-sm font-semibold hover:bg-[#0b0c0a]/10 transition-colors">
+            Become a Host
+          </a>
+        </div>
+      </div>
+
+      <!-- Bottom Row Right: 2 Portrait Cards Aligned Under Right Columns -->
+      {% for offset in range(2) %}
+        {% set idx = 4 + offset %}
+        {% set pos_class = 'sj-showcase-card-bottom-1' if offset == 0 else 'sj-showcase-card-bottom-2' %}
+        {% if idx < listings|length %}
+          {% set item = listings[idx] %}
+          <a href="/listings/{{ item.id }}?check_in={{ check_in }}&check_out={{ check_out }}&guests={{ guests }}"
+             class="sj-portrait-card {{ pos_class }}"
+             data-reveal
+             data-reveal-delay="{{ (offset + 4) * 80 }}">
+            <img src="{{ item.primary_photo_url }}" alt="{{ item.title }}" loading="lazy" />
+            <div class="sj-card-scrim"></div>
+            <div class="absolute top-3 left-3">
+              <span class="sj-pill">{{ item.neighborhood or item.city }}</span>
+            </div>
+            <div class="absolute bottom-4 left-4 right-4 text-white">
+              <p class="text-xs uppercase tracking-wider text-[#d4ddaa] font-semibold">
+                {{ format_money(item.price_per_night_cents) }} / {{ t.per_night }}
+              </p>
+              <h3 class="font-bold text-base leading-snug mt-1 line-clamp-2">{{ item.title }}</h3>
+            </div>
+          </a>
+        {% else %}
+          {% set card = curated_cards[idx] %}
+          <a href="{{ card.href }}"
+             class="sj-portrait-card {{ pos_class }}"
+             data-reveal
+             data-reveal-delay="{{ (offset + 4) * 80 }}">
+            <img src="{{ card.img }}" alt="{{ card.title }}" loading="lazy" />
+            <div class="sj-card-scrim"></div>
+            <div class="absolute top-3 left-3">
+              <span class="sj-pill">{{ card.badge }}</span>
+            </div>
+            <div class="absolute bottom-4 left-4 right-4 text-white">
+              <p class="text-xs uppercase tracking-wider text-[#d4ddaa] font-semibold">{{ card.subtitle }}</p>
+              <h3 class="font-bold text-base leading-snug mt-1">{{ card.title }}</h3>
+            </div>
+          </a>
+        {% endif %}
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block content %}
+<!-- 3. Search, Filter & Full Marketplace Grid -->
+<section id="explore-stays" class="scroll-mt-20">
+  <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-6">
+    <div>
+      <span class="sj-pill mb-2">Live Availability</span>
+      <h2 class="sj-display text-2xl sm:text-3xl text-[#0b0c0a]">
+        {{ t.tagline }} in {{ settings.city_name }}
+      </h2>
+    </div>
+    <p class="text-sm text-[#4a4e42]">Verified local stays, private rooms, and boutique hotel rooms.</p>
+  </div>
+
+  <form method="get" action="/#explore-stays" class="bg-white p-4 sm:p-5 rounded-2xl shadow-sm border border-[#dce0cf] grid grid-cols-1 md:grid-cols-6 gap-3 items-end mb-8">
     <div class="md:col-span-2">
-      <label class="block text-xs font-semibold text-gray-600 mb-1">Location</label>
-      <input type="text" name="q" value="{{ q }}" placeholder="{{ t.search_placeholder }}"
-             class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500" />
+      <label for="search-q" class="block text-xs font-semibold uppercase tracking-wide text-[#4a4e42] mb-1">Location</label>
+      <input id="search-q" type="text" name="q" value="{{ q }}" placeholder="{{ t.search_placeholder }}"
+             class="w-full border border-[#dce0cf] rounded-xl px-3.5 py-2.5 text-sm bg-[#fafaf6]" />
     </div>
     <div>
-      <label class="block text-xs font-semibold text-gray-600 mb-1">{{ t.check_in }}</label>
-      <input type="date" name="check_in" value="{{ check_in }}"
-             class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm" />
+      <label for="search-ci" class="block text-xs font-semibold uppercase tracking-wide text-[#4a4e42] mb-1">{{ t.check_in }}</label>
+      <input id="search-ci" type="date" name="check_in" value="{{ check_in }}"
+             class="w-full border border-[#dce0cf] rounded-xl px-3 py-2.5 text-sm bg-[#fafaf6]" />
     </div>
     <div>
-      <label class="block text-xs font-semibold text-gray-600 mb-1">{{ t.check_out }}</label>
-      <input type="date" name="check_out" value="{{ check_out }}"
-             class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm" />
+      <label for="search-co" class="block text-xs font-semibold uppercase tracking-wide text-[#4a4e42] mb-1">{{ t.check_out }}</label>
+      <input id="search-co" type="date" name="check_out" value="{{ check_out }}"
+             class="w-full border border-[#dce0cf] rounded-xl px-3 py-2.5 text-sm bg-[#fafaf6]" />
     </div>
     <div>
-      <label class="block text-xs font-semibold text-gray-600 mb-1">{{ t.guests }}</label>
-      <input type="number" name="guests" min="1" max="20" value="{{ guests }}"
-             class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm" />
+      <label for="search-guests" class="block text-xs font-semibold uppercase tracking-wide text-[#4a4e42] mb-1">{{ t.guests }}</label>
+      <input id="search-guests" type="number" name="guests" min="1" max="20" value="{{ guests }}"
+             class="w-full border border-[#dce0cf] rounded-xl px-3 py-2.5 text-sm bg-[#fafaf6]" />
     </div>
     <div class="flex gap-2">
-      <select name="property_type" class="w-full border border-gray-300 rounded-lg px-2 py-2 text-sm">
+      <select name="property_type" aria-label="Property type" class="w-full border border-[#dce0cf] rounded-xl px-2.5 py-2.5 text-sm bg-[#fafaf6]">
         <option value="">All types</option>
         <option value="entire_place" {% if property_type == 'entire_place' %}selected{% endif %}>Entire place</option>
         <option value="private_room" {% if property_type == 'private_room' %}selected{% endif %}>Private room</option>
         <option value="hotel_room" {% if property_type == 'hotel_room' %}selected{% endif %}>Hotel room</option>
         <option value="guesthouse" {% if property_type == 'guesthouse' %}selected{% endif %}>Guesthouse</option>
       </select>
-      <button type="submit" class="bg-rose-600 text-white px-5 py-2 rounded-lg text-sm font-semibold hover:bg-rose-700 shrink-0">
+      <button type="submit" class="btn-olive px-5 py-2.5 rounded-xl text-sm font-semibold shrink-0">
         {{ t.search }}
       </button>
     </div>
   </form>
 
   {% if date_error %}
-    <div class="mt-3 p-3 bg-amber-50 border border-amber-200 text-amber-800 text-sm rounded-lg">{{ date_error }}</div>
+    <div class="mb-6 p-3.5 bg-amber-50 border border-amber-200 text-amber-900 text-sm rounded-xl">{{ date_error }}</div>
   {% endif %}
-</section>
 
-<section>
   {% if listings %}
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
       {% for listing in listings %}
         <a href="/listings/{{ listing.id }}?check_in={{ check_in }}&check_out={{ check_out }}&guests={{ guests }}"
-           class="bg-white rounded-2xl border border-gray-200 overflow-hidden card-hover block">
-          <div class="aspect-[16/10] bg-gray-100 relative overflow-hidden">
-            <img src="{{ listing.primary_photo_url }}" alt="{{ listing.title }}" class="w-full h-full object-cover" />
-            {% if listing.instant_book %}
-              <span class="absolute top-3 left-3 bg-white/95 text-gray-800 text-xs font-semibold px-2.5 py-1 rounded-full shadow-sm">
-                {{ t.instant_book }}
-              </span>
-            {% endif %}
-          </div>
-          <div class="p-4">
-            <div class="flex items-start justify-between gap-2">
-              <h2 class="font-semibold text-gray-900 line-clamp-1">{{ listing.title }}</h2>
+           class="bg-white rounded-2xl border border-[#dce0cf] overflow-hidden card-hover block"
+           data-reveal
+           data-reveal-delay="{{ (loop.index0 % 3) * 70 }}">
+          <div class="aspect-[4/3] bg-[#1f2419] relative overflow-hidden">
+            <img src="{{ listing.primary_photo_url }}" alt="{{ listing.title }}" loading="lazy" class="w-full h-full object-cover" />
+            <div class="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-[#0b0c0a]/70 to-transparent pointer-events-none"></div>
+            <div class="absolute top-3 left-3 right-3 flex items-center justify-between gap-2">
+              {% if listing.instant_book %}
+                <span class="sj-pill">{{ t.instant_book }}</span>
+              {% else %}
+                <span class="sj-pill !bg-[#666b2c]">Request Book</span>
+              {% endif %}
               {% if listing.reviews %}
-                <span class="text-sm font-medium text-gray-800 shrink-0">★ {{ listing.average_rating }}</span>
+                <span class="sj-pill">★ {{ listing.average_rating }}</span>
               {% endif %}
             </div>
-            <p class="text-sm text-gray-500 mt-0.5">
-              {{ listing.neighborhood or listing.city }} · {{ listing.property_type.replace('_', ' ').title() }}
+            <span class="sj-pill absolute bottom-3 left-3 !bg-[#0b0c0a]/90">
+              {{ listing.neighborhood or listing.city }}
+            </span>
+          </div>
+
+          <div class="p-5">
+            <h3 class="font-bold text-[#0b0c0a] text-base line-clamp-1">{{ listing.title }}</h3>
+            <p class="text-sm text-[#4a4e42] mt-1">
+              {{ listing.property_type.replace('_', ' ').title() }} · Up to {{ listing.max_guests }} guests
             </p>
-            <p class="text-xs text-gray-500 mt-1">
-              Up to {{ listing.max_guests }} guests · {{ listing.bedrooms }} bed(s) · {{ listing.bathrooms }} bath(s)
+            <p class="text-xs text-[#5a5e50] mt-1">
+              {{ listing.bedrooms }} bedroom(s) · {{ listing.beds }} bed(s) · {{ listing.bathrooms }} bath(s)
             </p>
-            <div class="mt-3 flex items-baseline gap-1">
-              <span class="text-lg font-bold text-gray-900">{{ format_money(listing.price_per_night_cents) }}</span>
-              <span class="text-sm text-gray-500">/ {{ t.per_night }}</span>
+            <div class="mt-4 pt-3 border-t border-[#eceee2] flex items-center justify-between">
+              <div class="flex items-baseline gap-1">
+                <span class="text-lg font-bold text-[#0b0c0a]">{{ format_money(listing.price_per_night_cents) }}</span>
+                <span class="text-xs text-[#5a5e50]">/ {{ t.per_night }}</span>
+              </div>
+              <span class="text-xs font-bold uppercase tracking-wider text-[#666b2c]">View →</span>
             </div>
           </div>
         </a>
       {% endfor %}
     </div>
   {% else %}
-    <div class="bg-white rounded-2xl border border-gray-200 p-12 text-center">
-      <p class="text-gray-600 font-medium">No properties match your search criteria.</p>
-      <a href="/" class="inline-block mt-3 text-rose-600 text-sm font-semibold hover:underline">Clear filters</a>
+    <div class="bg-white rounded-2xl border border-[#dce0cf] p-12 text-center">
+      <p class="text-[#0b0c0a] font-semibold">No properties match your search criteria.</p>
+      <a href="/#explore-stays" class="inline-block mt-3 btn-olive px-5 py-2 rounded-full text-sm font-semibold">Clear filters</a>
     </div>
   {% endif %}
 </section>

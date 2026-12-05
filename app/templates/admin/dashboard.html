@@ -29,7 +29,7 @@
       {% for l in listings %}
         <div class="p-4 flex items-center justify-between gap-3 text-sm">
           <div>
-            <a href="/listings/{{ l.id }}" class="font-semibold hover:text-rose-600">{{ l.title }}</a>
+            <a href="/listings/{{ l.id }}" class="font-semibold hover:text-[#666b2c]">{{ l.title }}</a>
             <p class="text-xs text-gray-500">Host: {{ l.host.full_name }} · Permit: {{ l.str_permit_number or 'None' }} · Status: <strong>{{ l.status }}</strong></p>
           </div>
           <form method="post" action="/admin/listings/{{ l.id }}/status" class="flex gap-1">

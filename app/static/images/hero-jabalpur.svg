@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 960" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0.2" y2="1">
+      <stop offset="0%" stop-color="#1e2920"/>
+      <stop offset="38%" stop-color="#48563c"/>
+      <stop offset="72%" stop-color="#a59d6d"/>
+      <stop offset="100%" stop-color="#d4ddaa"/>
+    </linearGradient>
+    <linearGradient id="sun" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#f7e8b4" stop-opacity="0.85"/>
+      <stop offset="100%" stop-color="#d4ddaa" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="ridgeFar" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#3f4a33"/>
+      <stop offset="100%" stop-color="#272e1f"/>
+    </linearGradient>
+    <linearGradient id="cliffs" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#e5e1cf"/>
+      <stop offset="45%" stop-color="#9ca08a"/>
+      <stop offset="100%" stop-color="#2a3123"/>
+    </linearGradient>
+    <linearGradient id="river" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#25362c"/>
+      <stop offset="50%" stop-color="#1b2922"/>
+      <stop offset="100%" stop-color="#0b0c0a"/>
+    </linearGradient>
+  </defs>
+  <rect width="1600" height="960" fill="url(#sky)"/>
+  <circle cx="800" cy="370" r="240" fill="url(#sun)"/>
+  <!-- Distant Vindhya hills -->
+  <path d="M0 520 Q220 430 460 490 T960 470 T1400 440 L1600 470 L1600 960 L0 960 Z" fill="url(#ridgeFar)" opacity="0.82"/>
+  <!-- Mid-ground marble gorge walls inspired by Bhedaghat -->
+  <path d="M0 610 L180 480 L340 530 L470 435 L610 565 L740 605 L0 670 Z" fill="#2c3323"/>
+  <path d="M1600 600 L1410 455 L1250 510 L1080 420 L910 560 L780 605 L1600 670 Z" fill="url(#cliffs)" opacity="0.9"/>
+  <!-- Narmada water reflection -->
+  <path d="M0 620 Q420 590 800 610 T1600 600 L1600 960 L0 960 Z" fill="url(#river)"/>
+  <ellipse cx="800" cy="655" rx="340" ry="18" fill="#d4ddaa" opacity="0.16"/>
+  <ellipse cx="800" cy="705" rx="220" ry="11" fill="#f7e8b4" opacity="0.14"/>
+  <!-- Foreground botanical silhouettes -->
+  <path d="M0 960 L0 670 Q95 720 190 805 Q290 890 420 960 Z" fill="#13170f"/>
+  <path d="M1600 960 L1600 650 Q1470 720 1370 810 Q1260 895 1140 960 Z" fill="#13170f"/>
+  <path d="M40 900 C70 790 130 710 215 655 C165 735 150 815 160 915 Z" fill="#1f2718" opacity="0.85"/>
+  <path d="M1560 910 C1520 795 1455 710 1365 650 C1420 735 1438 820 1430 920 Z" fill="#1f2718" opacity="0.85"/>
+</svg>

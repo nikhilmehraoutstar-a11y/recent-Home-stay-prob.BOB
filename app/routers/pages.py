@@ -91,40 +91,6 @@ def home(
     )
 
 
-@router.get("/robots.txt", response_class=PlainTextResponse)
-def robots_txt():
-    lines = [
-        "User-agent: *",
-        "Allow: /",
-        "Disallow: /admin",
-        "Disallow: /host",
-        "Disallow: /account",
-        "Disallow: /bookings",
-        "Disallow: /messages",
-        f"Sitemap: {settings.base_url}/sitemap.xml",
-    ]
-    return "\n".join(lines) + "\n"
-
-
-@router.get("/sitemap.xml")
-def sitemap_xml(db: Session = Depends(get_db)):
-    listings = db.query(Listing.id, Listing.updated_at).filter(Listing.status == "active").all()
-    urls = [f"<url><loc>{escape(settings.base_url)}/</loc><changefreq>daily</changefreq><priority>1.0</priority></url>"]
-    for lid, updated_at in listings:
-        lastmod = updated_at.strftime("%Y-%m-%d") if updated_at else date.today().isoformat()
-        urls.append(
-            f"<url><loc>{escape(settings.base_url)}/listings/{lid}</loc>"
-            f"<lastmod>{lastmod}</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>"
-        )
-    xml = (
-        '<?xml version="1.0" encoding="UTF-8"?>\n'
-        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
-        + "\n".join(urls)
-        + "\n</urlset>"
-    )
-    return Response(content=xml, media_type="application/xml")
-
-
 @router.get("/listings/{listing_id}")
 def listing_detail(
     listing_id: int,

@@ -34,7 +34,7 @@
       <div>
         <label class="block text-sm font-medium text-gray-700 mb-1">
           {{ settings.regulations.get('permit_label', 'STR Permit #') }}
-          {% if settings.regulations.get('require_str_permit') %}<span class="text-rose-600">*</span>{% endif %}
+          {% if settings.regulations.get('require_str_permit') %}<span class="text-[#666b2c]">*</span>{% endif %}
         </label>
         <input type="text" name="str_permit_number" value="{{ listing.str_permit_number if listing else '' }}"
                {% if settings.regulations.get('require_str_permit') %}required{% endif %}
@@ -118,7 +118,7 @@
     </label>
 
     <div class="flex gap-3 pt-2">
-      <button type="submit" class="bg-rose-600 text-white px-6 py-2.5 rounded-xl font-semibold hover:bg-rose-700">
+      <button type="submit" class="btn-olive px-6 py-2.5 rounded-xl font-semibold">
         {% if listing %}Save Changes{% else %}Publish Listing{% endif %}
       </button>
       <a href="/host" class="px-5 py-2.5 rounded-xl border border-gray-300 text-sm font-medium hover:bg-gray-50">Cancel</a>

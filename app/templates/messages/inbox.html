@@ -11,7 +11,7 @@
             <p class="font-semibold text-gray-900">
               {{ th.other.full_name }}
               {% if th.unread > 0 %}
-                <span class="ml-2 bg-rose-600 text-white text-xs px-2 py-0.5 rounded-full">{{ th.unread }} new</span>
+                <span class="ml-2 sj-pill !py-0.5 !px-2">{{ th.unread }} new</span>
               {% endif %}
             </p>
             <p class="text-sm text-gray-500 line-clamp-1 mt-0.5">{{ th.last_message.body }}</p>

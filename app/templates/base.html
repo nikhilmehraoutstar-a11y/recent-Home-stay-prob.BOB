@@ -12,58 +12,123 @@
   <meta property="og:type" content="website" />
   <meta property="og:url" content="{{ canonical_url }}" />
   <meta name="twitter:card" content="summary_large_image" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            olive: { DEFAULT: '#666b2c', dark: '#535822' },
+            sage: { DEFAULT: '#d4ddaa', soft: '#e2e8c4' },
+            ink: { DEFAULT: '#0b0c0a' }
+          }
+        }
+      }
+    }
+  </script>
   <link rel="stylesheet" href="/static/css/app.css" />
   {% block head %}{% endblock %}
 </head>
 <body class="min-h-screen flex flex-col">
-  <header class="bg-white border-b border-gray-200 sticky top-0 z-30">
+  <header class="bg-[#0b0c0a]/95 text-white border-b border-white/10 backdrop-blur-md sticky top-0 z-40">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
-      <a href="/" class="flex items-center gap-2 font-bold text-xl text-rose-600 tracking-tight">
-        <span>{{ settings.app_name }}</span>
-        <span class="text-xs font-medium bg-rose-50 text-rose-700 px-2 py-0.5 rounded-full">{{ settings.city_name }}</span>
+      <a href="/" class="flex items-center gap-2.5 group">
+        <span class="sj-display text-lg sm:text-xl tracking-tight text-white group-hover:text-[#d4ddaa] transition-colors">
+          {{ settings.app_name }}
+        </span>
+        <span class="sj-pill !bg-[#666b2c] !text-white !text-[11px] !py-0.5 !px-2.5">
+          {{ settings.city_name }}
+        </span>
       </a>
 
-      <nav class="flex items-center gap-4 text-sm font-medium text-gray-700">
-        <a href="/" class="hover:text-rose-600">Explore</a>
+      <!-- Desktop Navigation -->
+      <nav aria-label="Main navigation" class="hidden md:flex items-center gap-5 text-sm font-medium text-white/85">
+        <a href="/#explore-stays" class="hover:text-[#d4ddaa] transition-colors">Explore</a>
         {% if user %}
-          <a href="/bookings" class="hover:text-rose-600">Trips</a>
-          <a href="/messages" class="hover:text-rose-600 flex items-center gap-1">
+          <a href="/bookings" class="hover:text-[#d4ddaa] transition-colors">Trips</a>
+          <a href="/messages" class="hover:text-[#d4ddaa] transition-colors flex items-center gap-1.5">
             Messages
             {% if unread_count > 0 %}
-              <span class="bg-rose-600 text-white text-xs px-1.5 py-0.5 rounded-full">{{ unread_count }}</span>
+              <span class="bg-[#d4ddaa] text-[#0b0c0a] text-xs font-bold px-1.5 py-0.5 rounded-full">{{ unread_count }}</span>
             {% endif %}
           </a>
           {% if user.role in ('host', 'admin') %}
-            <a href="/host" class="hover:text-rose-600">Host Dashboard</a>
+            <a href="/host" class="hover:text-[#d4ddaa] transition-colors">Host Dashboard</a>
           {% endif %}
           {% if user.role == 'admin' %}
-            <a href="/admin" class="text-indigo-600 hover:text-indigo-800">Admin</a>
+            <a href="/admin" class="text-[#d4ddaa] hover:text-white transition-colors font-semibold">Admin</a>
           {% endif %}
-          <a href="/account" class="px-3 py-1.5 rounded-full border border-gray-300 hover:bg-gray-50">
+          <a href="/account" class="px-3.5 py-1.5 rounded-full border border-white/25 hover:bg-white/10 text-white transition-colors">
             {{ user.full_name.split(' ')[0] }}
           </a>
           <form method="post" action="/logout" class="inline">
-            <button type="submit" class="text-gray-500 hover:text-gray-800">Log out</button>
+            <button type="submit" class="text-white/70 hover:text-white transition-colors">Log out</button>
           </form>
         {% else %}
-          <a href="/login" class="hover:text-rose-600">Log in</a>
-          <a href="/register" class="bg-rose-600 text-white px-4 py-2 rounded-lg hover:bg-rose-700">Sign up</a>
+          <a href="/login" class="hover:text-[#d4ddaa] transition-colors">Log in</a>
+          <a href="/register" class="btn-olive px-4 py-2 rounded-full text-sm font-semibold">Sign up</a>
+        {% endif %}
+      </nav>
+
+      <!-- Mobile Menu Button -->
+      <button id="mobile-menu-toggle"
+              type="button"
+              aria-expanded="false"
+              aria-controls="mobile-menu-drawer"
+              aria-label="Toggle navigation menu"
+              class="md:hidden inline-flex items-center justify-center p-2 rounded-lg border border-white/20 text-white hover:bg-white/10">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Mobile Navigation Drawer -->
+    <div id="mobile-menu-drawer" class="hidden md:hidden bg-[#0b0c0a] border-t border-white/10 px-4 py-4">
+      <nav aria-label="Mobile navigation" class="flex flex-col gap-3 text-sm font-medium text-white/90">
+        <a href="/#explore-stays" class="py-1.5 hover:text-[#d4ddaa]">Explore Stays</a>
+        {% if user %}
+          <a href="/bookings" class="py-1.5 hover:text-[#d4ddaa]">Trips</a>
+          <a href="/messages" class="py-1.5 hover:text-[#d4ddaa] flex items-center justify-between">
+            <span>Messages</span>
+            {% if unread_count > 0 %}
+              <span class="bg-[#d4ddaa] text-[#0b0c0a] text-xs font-bold px-2 py-0.5 rounded-full">{{ unread_count }}</span>
+            {% endif %}
+          </a>
+          {% if user.role in ('host', 'admin') %}
+            <a href="/host" class="py-1.5 hover:text-[#d4ddaa]">Host Dashboard</a>
+          {% endif %}
+          {% if user.role == 'admin' %}
+            <a href="/admin" class="py-1.5 text-[#d4ddaa]">Admin</a>
+          {% endif %}
+          <a href="/account" class="py-1.5 hover:text-[#d4ddaa]">Account ({{ user.full_name.split(' ')[0] }})</a>
+          <form method="post" action="/logout" class="pt-2 border-t border-white/10">
+            <button type="submit" class="w-full text-left py-1.5 text-white/70 hover:text-white">Log out</button>
+          </form>
+        {% else %}
+          <a href="/login" class="py-1.5 hover:text-[#d4ddaa]">Log in</a>
+          <a href="/register" class="btn-olive text-center py-2.5 rounded-full font-semibold mt-1">Sign up</a>
         {% endif %}
       </nav>
     </div>
   </header>
 
-  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+  {% block full_bleed_top %}{% endblock %}
+
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-10">
     {% block content %}{% endblock %}
   </main>
 
-  <footer class="bg-white border-t border-gray-200 mt-12">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 text-xs text-gray-500 flex flex-col sm:flex-row justify-between gap-2">
+  <footer class="bg-[#0b0c0a] text-white/80 border-t border-white/10 mt-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 text-xs flex flex-col sm:flex-row justify-between gap-4">
       <div>
-        <strong>{{ settings.app_name }}</strong> · {{ settings.city_name }} ({{ settings.currency }})
+        <span class="sj-display text-sm text-white">{{ settings.app_name }}</span>
+        <span class="ml-2 text-[#d4ddaa]">· {{ settings.city_name }}, {{ settings.city_config.get('region_or_state', '') }} ({{ settings.currency }})</span>
       </div>
-      <div>
+      <div class="max-w-xl text-white/60 leading-relaxed">
         {{ settings.regulations.get('compliance_notice', '') }}
       </div>
     </div>
