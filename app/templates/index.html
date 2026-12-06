@@ -1,167 +1,195 @@
 {% extends "base.html" %}
 
+{% block header_class %}sj-header--overlay{% endblock %}
+
 {% block full_bleed_top %}
-<!-- 1. Full-Bleed Hero Section -->
+<!-- 1. Full-Bleed Hero Section (Matched to Video Entrance & Layout) -->
 <section class="sj-hero" aria-label="StayJabalpur Hero">
-  <img src="/static/images/hero-jabalpur.svg"
-       alt="Scenic Bhedaghat marble cliffs and Narmada river valley in Jabalpur"
+  <img src="/static/images/jabalpur/narmada-valley.jpg"
+       alt="Golden sunrise over the Narmada river and stays in Jabalpur"
        class="sj-hero-bg" />
   <div class="sj-hero-scrim" aria-hidden="true"></div>
 
-  <div class="relative z-10 max-w-4xl mx-auto px-4 sm:px-6 text-center text-white py-16">
-    <span class="sj-pill mb-5 !bg-[#0b0c0a]/85 border border-white/15" data-reveal data-reveal-delay="0">
-      <span>●</span>
-      <span>{{ settings.city_name }}, {{ settings.city_config.get('region_or_state', 'Madhya Pradesh') }}</span>
-    </span>
-
-    <h1 class="sj-display text-4xl sm:text-5xl md:text-6xl lg:text-7xl text-white drop-shadow-sm" data-reveal data-reveal-delay="90">
-      STAY IN THE HEART OF {{ settings.city_name|upper }}
+  <div class="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 text-center text-white pt-16 pb-10">
+    <h1 class="sj-hero-enter sj-display-italic text-4xl sm:text-6xl md:text-7xl lg:text-[4.8rem] text-white drop-shadow-md"
+        style="animation-delay: 140ms;">
+      STAY IN {{ settings.city_name|upper }}
     </h1>
 
-    <p class="mt-5 text-base sm:text-lg text-white/90 max-w-2xl mx-auto font-normal leading-relaxed" data-reveal data-reveal-delay="180">
-      {{ t.tagline }} — from Civil Lines heritage lofts to Wright Town boutique hotel rooms and tranquil garden guesthouses.
+    <p class="sj-hero-enter mt-4 text-sm sm:text-base md:text-lg text-white/90 max-w-xl mx-auto font-normal leading-relaxed"
+       style="animation-delay: 280ms;">
+      {{ t.tagline }} — from Bhedaghat marble vistas to Civil Lines lofts and Wright Town boutique hotels.
     </p>
 
-    <div class="mt-8 flex flex-wrap items-center justify-center gap-3.5" data-reveal data-reveal-delay="260">
+    <div class="sj-hero-enter mt-7 flex flex-wrap items-center justify-center gap-3"
+         style="animation-delay: 420ms;">
       <a href="#explore-stays"
-         class="btn-olive-glass px-8 py-3.5 rounded-full text-sm font-bold tracking-wider uppercase">
-        Explore Stays
+         class="btn-olive-glass px-7 py-3 rounded-[10px] text-sm font-semibold tracking-wide">
+        Start Your Stay
       </a>
-      {% if not user or user.role == 'guest' %}
-        <a href="/register"
-           class="px-7 py-3.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/30 text-white text-sm font-semibold transition-colors">
-          List Your Property
-        </a>
-      {% else %}
-        <a href="/host"
-           class="px-7 py-3.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/30 text-white text-sm font-semibold transition-colors">
-          Host Dashboard
-        </a>
-      {% endif %}
+      <button type="button"
+              data-open-modal
+              data-modal-title="Explore Jabalpur Heritage &amp; Stays"
+              data-modal-badge="Jabalpur Guide"
+              data-modal-img="/static/images/jabalpur/hero-bhedaghat.jpg"
+              data-modal-price="From ₹1,899 / night"
+              data-modal-desc="Stay near Jabalpur's iconic Marble Rocks at Bhedaghat, Dhuandhar Falls, Madan Mahal Fort, Balancing Rock, and serene Gwarighat riverfront."
+              data-modal-href="#explore-stays"
+              data-modal-cta="Browse Available Stays"
+              class="sj-tappable px-6 py-3 rounded-[10px] bg-white/12 hover:bg-white/22 border border-white/30 text-white text-sm font-semibold backdrop-blur-sm">
+        City Highlights
+      </button>
     </div>
   </div>
 </section>
 
-<!-- 2. Pale Sage-Olive Editorial Showcase Section -->
-<section class="sj-editorial py-14 sm:py-20" aria-label="Curated Jabalpur Stays Showcase">
+<!-- 2. Pale Sage-Olive Editorial Showcase Section (#d4ddaa) -->
+<section class="sj-editorial py-16 sm:py-24" aria-label="Curated Jabalpur Places and Stays">
   <!-- Botanical Foliage Left Accent -->
-  <svg class="sj-foliage-left" viewBox="0 0 220 760" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-    <path d="M10 40 C95 85 130 165 65 255 C15 190 -10 110 10 40 Z" fill="#666b2c"/>
-    <path d="M-10 210 C85 235 160 315 110 420 C30 375 -20 295 -10 210 Z" fill="#4f5420"/>
-    <path d="M15 415 C115 440 165 525 105 630 C35 585 -5 500 15 415 Z" fill="#666b2c"/>
-    <path d="M-15 595 C75 615 135 685 85 755 C20 725 -20 660 -15 595 Z" fill="#3a3f18"/>
+  <svg class="sj-foliage-left" viewBox="0 0 240 820" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <path d="M5 35 C105 78 145 162 72 258 C18 188 -12 108 5 35 Z" fill="#53682a"/>
+    <path d="M-12 195 C92 225 170 310 115 418 C32 372 -22 288 -12 195 Z" fill="#3a4c1b"/>
+    <path d="M18 398 C124 425 175 516 112 622 C38 576 -8 492 18 398 Z" fill="#667b34"/>
+    <path d="M-18 585 C82 608 145 688 92 785 C22 745 -24 662 -18 585 Z" fill="#2e3d16"/>
   </svg>
   <!-- Botanical Foliage Right Accent -->
-  <svg class="sj-foliage-right" viewBox="0 0 220 760" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-    <path d="M10 40 C95 85 130 165 65 255 C15 190 -10 110 10 40 Z" fill="#666b2c"/>
-    <path d="M-10 210 C85 235 160 315 110 420 C30 375 -20 295 -10 210 Z" fill="#4f5420"/>
-    <path d="M15 415 C115 440 165 525 105 630 C35 585 -5 500 15 415 Z" fill="#666b2c"/>
-    <path d="M-15 595 C75 615 135 685 85 755 C20 725 -20 660 -15 595 Z" fill="#3a3f18"/>
+  <svg class="sj-foliage-right" viewBox="0 0 240 820" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <path d="M5 35 C105 78 145 162 72 258 C18 188 -12 108 5 35 Z" fill="#53682a"/>
+    <path d="M-12 195 C92 225 170 310 115 418 C32 372 -22 288 -12 195 Z" fill="#3a4c1b"/>
+    <path d="M18 398 C124 425 175 516 112 622 C38 576 -8 492 18 398 Z" fill="#667b34"/>
+    <path d="M-18 585 C82 608 145 688 92 785 C22 745 -24 662 -18 585 Z" fill="#2e3d16"/>
   </svg>
 
   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-    {% set curated_cards = [
+    {% set curated_places = [
       {
-        "title": "Bhedaghat Marble Escapes",
-        "subtitle": "22 km from Center",
-        "badge": "Ghats & Cliffs",
+        "title": "Bhedaghat Gorge",
+        "pill": "22 km · Marble Rocks",
+        "desc": "Towering 100-foot white marble cliffs rising above the calm emerald waters of the Narmada River at Bhedaghat.",
         "href": "/?q=Vijay+Nagar#explore-stays",
-        "img": "/static/images/stay-bhedaghat.svg"
+        "img": "/static/images/jabalpur/hero-bhedaghat.jpg"
       },
       {
-        "title": "Dumna Forest Retreats",
-        "subtitle": "Nature Reserve Edge",
-        "badge": "Eco Stays",
+        "title": "Dhuandhar Falls",
+        "pill": "24 km · Cascade",
+        "desc": "Famous smoky-mist waterfall where the Narmada plunges through the marble gorge near Bhedaghat.",
         "href": "/?property_type=guesthouse#explore-stays",
-        "img": "/static/images/stay-dundri.svg"
+        "img": "/static/images/jabalpur/dhuandhar-falls.jpg"
       },
       {
-        "title": "Bargi Lakeside Suites",
-        "subtitle": "Weekend Calm",
-        "badge": "Boutique Rooms",
-        "href": "/?property_type=hotel_room#explore-stays",
-        "img": "/static/images/stay-bargi.svg"
-      },
-      {
-        "title": "Civil Lines Heritage",
-        "subtitle": "Walkable Cafes",
-        "badge": "Central JBP",
-        "href": "/?q=Civil+Lines#explore-stays",
-        "img": "/static/uploads/sample_1.svg"
-      },
-      {
-        "title": "Wright Town Hotels",
-        "subtitle": "24h Concierge",
-        "badge": "Hotel Rooms",
+        "title": "Madan Mahal Fort",
+        "pill": "5 km · 11th Century",
+        "desc": "Historic Gond-era stone fort perched dramatically atop massive granite boulders overlooking Jabalpur.",
         "href": "/?q=Wright+Town#explore-stays",
-        "img": "/static/uploads/sample_2.svg"
+        "img": "/static/images/jabalpur/madan-mahal-fort.jpg"
       },
       {
-        "title": "Vijay Nagar Studios",
-        "subtitle": "Quiet & Modern",
-        "badge": "Entire Stays",
-        "href": "/?q=Vijay+Nagar#explore-stays",
-        "img": "/static/uploads/sample_3.svg"
+        "title": "Balancing Rock",
+        "pill": "6 km · Granite Wonder",
+        "desc": "Iconic geological marvel near Madan Mahal balanced naturally on a narrow point for centuries.",
+        "href": "/?q=Civil+Lines#explore-stays",
+        "img": "/static/images/jabalpur/balance-rock-sun.jpg"
+      },
+      {
+        "title": "Chausath Yogini",
+        "pill": "23 km · Hilltop View",
+        "desc": "Ancient circular hilltop temple offering sweeping panoramic views of the Narmada valley.",
+        "href": "/?property_type=hotel_room#explore-stays",
+        "img": "/static/images/jabalpur/chausath-yogini.jpg"
+      },
+      {
+        "title": "Gwarighat Narmada",
+        "pill": "9 km · Evening Aarti",
+        "desc": "Peaceful riverside ghats famous for golden evening reflections and sacred Narmada aarti.",
+        "href": "/#explore-stays",
+        "img": "/static/images/jabalpur/gwarighat-evening.jpg"
       }
     ] %}
 
     <div class="sj-showcase-grid">
-      <!-- Top Row: 4 Cards (or live listings first, then curated Jabalpur cards up to 6 total) -->
+      <!-- Top Row: 4 Cards (Live stays first, then Jabalpur landmarks) -->
       {% for idx in range(4) %}
         {% if idx < listings|length %}
           {% set item = listings[idx] %}
-          <a href="/listings/{{ item.id }}?check_in={{ check_in }}&check_out={{ check_out }}&guests={{ guests }}"
-             class="sj-portrait-card sj-showcase-card-top"
-             data-reveal
-             data-reveal-delay="{{ idx * 80 }}">
-            <img src="{{ item.primary_photo_url }}" alt="{{ item.title }}" loading="lazy" />
-            <div class="sj-card-scrim"></div>
-            <div class="absolute top-3 left-3 right-3 flex items-center justify-between gap-2">
-              <span class="sj-pill">{{ item.neighborhood or item.city }}</span>
-              {% if item.reviews %}
-                <span class="sj-pill">★ {{ item.average_rating }}</span>
-              {% endif %}
-            </div>
-            <div class="absolute bottom-4 left-4 right-4 text-white">
-              <p class="text-xs uppercase tracking-wider text-[#d4ddaa] font-semibold">
-                {{ format_money(item.price_per_night_cents) }} / {{ t.per_night }}
-              </p>
-              <h3 class="font-bold text-base leading-snug mt-1 line-clamp-2">{{ item.title }}</h3>
-            </div>
-          </a>
+          <div class="sj-portrait-card sj-showcase-card-top group"
+               data-scroll-reveal
+               data-reveal-delay="{{ idx * 85 }}">
+            <a href="/listings/{{ item.id }}?check_in={{ check_in }}&check_out={{ check_out }}&guests={{ guests }}"
+               class="block w-full h-full">
+              <img src="{{ item.primary_photo_url }}" alt="{{ item.title }}" loading="lazy" />
+              <div class="sj-card-scrim"></div>
+              <div class="absolute bottom-5 left-3 right-3 text-center text-white">
+                <h3 class="font-bold text-base leading-snug line-clamp-1">{{ item.title }}</h3>
+                <div class="mt-2 flex justify-center">
+                  <span class="sj-pill">
+                    <span>📍</span>
+                    <span>{{ item.neighborhood or item.city }} · {{ format_money(item.price_per_night_cents) }}</span>
+                  </span>
+                </div>
+              </div>
+            </a>
+            <button type="button"
+                    data-open-modal
+                    data-modal-title="{{ item.title }}"
+                    data-modal-badge="{{ item.neighborhood or item.city }}"
+                    data-modal-img="{{ item.primary_photo_url }}"
+                    data-modal-price="{{ format_money(item.price_per_night_cents) }} / {{ t.per_night }}"
+                    data-modal-desc="{{ item.description }}"
+                    data-modal-href="/listings/{{ item.id }}?check_in={{ check_in }}&check_out={{ check_out }}&guests={{ guests }}"
+                    data-modal-cta="View &amp; Book Stay"
+                    aria-label="Quick preview {{ item.title }}"
+                    class="sj-tappable absolute top-3 right-3 sj-pill !bg-[#0b0c0a]/80 hover:!bg-[#666b2c] opacity-90 sm:opacity-0 sm:group-hover:opacity-100 focus:opacity-100 transition-opacity">
+              Quick View
+            </button>
+          </div>
         {% else %}
-          {% set card = curated_cards[idx] %}
-          <a href="{{ card.href }}"
-             class="sj-portrait-card sj-showcase-card-top"
-             data-reveal
-             data-reveal-delay="{{ idx * 80 }}">
-            <img src="{{ card.img }}" alt="{{ card.title }}" loading="lazy" />
-            <div class="sj-card-scrim"></div>
-            <div class="absolute top-3 left-3">
-              <span class="sj-pill">{{ card.badge }}</span>
-            </div>
-            <div class="absolute bottom-4 left-4 right-4 text-white">
-              <p class="text-xs uppercase tracking-wider text-[#d4ddaa] font-semibold">{{ card.subtitle }}</p>
-              <h3 class="font-bold text-base leading-snug mt-1">{{ card.title }}</h3>
-            </div>
-          </a>
+          {% set card = curated_places[idx] %}
+          <div class="sj-portrait-card sj-showcase-card-top group"
+               data-scroll-reveal
+               data-reveal-delay="{{ idx * 85 }}">
+            <a href="{{ card.href }}" class="block w-full h-full">
+              <img src="{{ card.img }}" alt="{{ card.title }}" loading="lazy" />
+              <div class="sj-card-scrim"></div>
+              <div class="absolute bottom-5 left-3 right-3 text-center text-white">
+                <h3 class="font-bold text-base leading-snug">{{ card.title }}</h3>
+                <div class="mt-2 flex justify-center">
+                  <span class="sj-pill">
+                    <span>📍</span>
+                    <span>{{ card.pill }}</span>
+                  </span>
+                </div>
+              </div>
+            </a>
+            <button type="button"
+                    data-open-modal
+                    data-modal-title="{{ card.title }}"
+                    data-modal-badge="{{ card.pill }}"
+                    data-modal-img="{{ card.img }}"
+                    data-modal-price="Nearby Stays Available"
+                    data-modal-desc="{{ card.desc }}"
+                    data-modal-href="{{ card.href }}"
+                    data-modal-cta="Find Stays Nearby"
+                    aria-label="Quick preview {{ card.title }}"
+                    class="sj-tappable absolute top-3 right-3 sj-pill !bg-[#0b0c0a]/80 hover:!bg-[#666b2c] opacity-90 sm:opacity-0 sm:group-hover:opacity-100 focus:opacity-100 transition-opacity">
+              Quick View
+            </button>
+          </div>
         {% endif %}
       {% endfor %}
 
       <!-- Lower-Left Display Heading & Tagline -->
-      <div class="sj-editorial-copy" data-reveal data-reveal-delay="140">
-        <span class="sj-pill mb-4">Curated Local Collection</span>
-        <h2 class="sj-display text-3xl sm:text-4xl xl:text-[2.65rem] text-[#0b0c0a]">
-          LOCAL ROOMS, CRAFTED FOR {{ settings.city_name|upper }}
+      <div class="sj-editorial-copy" data-scroll-reveal data-reveal-delay="120">
+        <h2 class="sj-display text-4xl sm:text-5xl xl:text-[3.1rem] text-[#0b0c0a]">
+          SELECT<br class="hidden sm:inline" /> YOUR STAY
         </h2>
-        <p class="mt-4 text-sm sm:text-base text-[#272b1d] leading-relaxed max-w-md">
-          Every property is hosted locally across Jabalpur's most connected neighborhoods—transparent INR pricing, instant availability checks, and direct host messaging.
+        <p class="mt-3 text-xs sm:text-sm font-semibold uppercase tracking-[0.14em] text-[#262b1b] max-w-md leading-relaxed">
+          IT FEELS GOOD TO STAY IN THE HEART OF {{ settings.city_name|upper }}
         </p>
-        <div class="mt-6 flex flex-wrap gap-3">
-          <a href="#explore-stays" class="btn-olive px-6 py-3 rounded-full text-xs sm:text-sm font-bold uppercase tracking-wider">
-            Search All Rooms
+        <div class="mt-5 flex flex-wrap gap-3">
+          <a href="#explore-stays" class="btn-olive px-6 py-2.5 rounded-[10px] text-xs sm:text-sm font-bold uppercase tracking-wider">
+            Search Rooms
           </a>
-          <a href="/host/listings/new" class="px-5 py-3 rounded-full border border-[#0b0c0a]/30 text-[#0b0c0a] text-xs sm:text-sm font-semibold hover:bg-[#0b0c0a]/10 transition-colors">
+          <a href="/host/listings/new" class="sj-tappable px-5 py-2.5 rounded-[10px] border border-[#0b0c0a]/30 text-[#0b0c0a] text-xs sm:text-sm font-semibold hover:bg-[#0b0c0a]/10">
             Become a Host
           </a>
         </div>
@@ -173,38 +201,69 @@
         {% set pos_class = 'sj-showcase-card-bottom-1' if offset == 0 else 'sj-showcase-card-bottom-2' %}
         {% if idx < listings|length %}
           {% set item = listings[idx] %}
-          <a href="/listings/{{ item.id }}?check_in={{ check_in }}&check_out={{ check_out }}&guests={{ guests }}"
-             class="sj-portrait-card {{ pos_class }}"
-             data-reveal
-             data-reveal-delay="{{ (offset + 4) * 80 }}">
-            <img src="{{ item.primary_photo_url }}" alt="{{ item.title }}" loading="lazy" />
-            <div class="sj-card-scrim"></div>
-            <div class="absolute top-3 left-3">
-              <span class="sj-pill">{{ item.neighborhood or item.city }}</span>
-            </div>
-            <div class="absolute bottom-4 left-4 right-4 text-white">
-              <p class="text-xs uppercase tracking-wider text-[#d4ddaa] font-semibold">
-                {{ format_money(item.price_per_night_cents) }} / {{ t.per_night }}
-              </p>
-              <h3 class="font-bold text-base leading-snug mt-1 line-clamp-2">{{ item.title }}</h3>
-            </div>
-          </a>
+          <div class="sj-portrait-card {{ pos_class }} group"
+               data-scroll-reveal
+               data-reveal-delay="{{ (offset + 4) * 85 }}">
+            <a href="/listings/{{ item.id }}?check_in={{ check_in }}&check_out={{ check_out }}&guests={{ guests }}"
+               class="block w-full h-full">
+              <img src="{{ item.primary_photo_url }}" alt="{{ item.title }}" loading="lazy" />
+              <div class="sj-card-scrim"></div>
+              <div class="absolute bottom-5 left-3 right-3 text-center text-white">
+                <h3 class="font-bold text-base leading-snug line-clamp-1">{{ item.title }}</h3>
+                <div class="mt-2 flex justify-center">
+                  <span class="sj-pill">
+                    <span>📍</span>
+                    <span>{{ item.neighborhood or item.city }} · {{ format_money(item.price_per_night_cents) }}</span>
+                  </span>
+                </div>
+              </div>
+            </a>
+            <button type="button"
+                    data-open-modal
+                    data-modal-title="{{ item.title }}"
+                    data-modal-badge="{{ item.neighborhood or item.city }}"
+                    data-modal-img="{{ item.primary_photo_url }}"
+                    data-modal-price="{{ format_money(item.price_per_night_cents) }} / {{ t.per_night }}"
+                    data-modal-desc="{{ item.description }}"
+                    data-modal-href="/listings/{{ item.id }}?check_in={{ check_in }}&check_out={{ check_out }}&guests={{ guests }}"
+                    data-modal-cta="View &amp; Book Stay"
+                    aria-label="Quick preview {{ item.title }}"
+                    class="sj-tappable absolute top-3 right-3 sj-pill !bg-[#0b0c0a]/80 hover:!bg-[#666b2c] opacity-90 sm:opacity-0 sm:group-hover:opacity-100 focus:opacity-100 transition-opacity">
+              Quick View
+            </button>
+          </div>
         {% else %}
-          {% set card = curated_cards[idx] %}
-          <a href="{{ card.href }}"
-             class="sj-portrait-card {{ pos_class }}"
-             data-reveal
-             data-reveal-delay="{{ (offset + 4) * 80 }}">
-            <img src="{{ card.img }}" alt="{{ card.title }}" loading="lazy" />
-            <div class="sj-card-scrim"></div>
-            <div class="absolute top-3 left-3">
-              <span class="sj-pill">{{ card.badge }}</span>
-            </div>
-            <div class="absolute bottom-4 left-4 right-4 text-white">
-              <p class="text-xs uppercase tracking-wider text-[#d4ddaa] font-semibold">{{ card.subtitle }}</p>
-              <h3 class="font-bold text-base leading-snug mt-1">{{ card.title }}</h3>
-            </div>
-          </a>
+          {% set card = curated_places[idx] %}
+          <div class="sj-portrait-card {{ pos_class }} group"
+               data-scroll-reveal
+               data-reveal-delay="{{ (offset + 4) * 85 }}">
+            <a href="{{ card.href }}" class="block w-full h-full">
+              <img src="{{ card.img }}" alt="{{ card.title }}" loading="lazy" />
+              <div class="sj-card-scrim"></div>
+              <div class="absolute bottom-5 left-3 right-3 text-center text-white">
+                <h3 class="font-bold text-base leading-snug">{{ card.title }}</h3>
+                <div class="mt-2 flex justify-center">
+                  <span class="sj-pill">
+                    <span>📍</span>
+                    <span>{{ card.pill }}</span>
+                  </span>
+                </div>
+              </div>
+            </a>
+            <button type="button"
+                    data-open-modal
+                    data-modal-title="{{ card.title }}"
+                    data-modal-badge="{{ card.pill }}"
+                    data-modal-img="{{ card.img }}"
+                    data-modal-price="Nearby Stays Available"
+                    data-modal-desc="{{ card.desc }}"
+                    data-modal-href="{{ card.href }}"
+                    data-modal-cta="Find Stays Nearby"
+                    aria-label="Quick preview {{ card.title }}"
+                    class="sj-tappable absolute top-3 right-3 sj-pill !bg-[#0b0c0a]/80 hover:!bg-[#666b2c] opacity-90 sm:opacity-0 sm:group-hover:opacity-100 focus:opacity-100 transition-opacity">
+              Quick View
+            </button>
+          </div>
         {% endif %}
       {% endfor %}
     </div>
@@ -215,7 +274,7 @@
 {% block content %}
 <!-- 3. Search, Filter & Full Marketplace Grid -->
 <section id="explore-stays" class="scroll-mt-20">
-  <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-6">
+  <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-6" data-scroll-reveal>
     <div>
       <span class="sj-pill mb-2">Live Availability</span>
       <h2 class="sj-display text-2xl sm:text-3xl text-[#0b0c0a]">
@@ -225,7 +284,10 @@
     <p class="text-sm text-[#4a4e42]">Verified local stays, private rooms, and boutique hotel rooms.</p>
   </div>
 
-  <form method="get" action="/#explore-stays" class="bg-white p-4 sm:p-5 rounded-2xl shadow-sm border border-[#dce0cf] grid grid-cols-1 md:grid-cols-6 gap-3 items-end mb-8">
+  <form method="get" action="/#explore-stays"
+        data-scroll-reveal
+        data-reveal-delay="60"
+        class="bg-white p-4 sm:p-5 rounded-2xl shadow-sm border border-[#dce0cf] grid grid-cols-1 md:grid-cols-6 gap-3 items-end mb-8">
     <div class="md:col-span-2">
       <label for="search-q" class="block text-xs font-semibold uppercase tracking-wide text-[#4a4e42] mb-1">Location</label>
       <input id="search-q" type="text" name="q" value="{{ q }}" placeholder="{{ t.search_placeholder }}"
@@ -267,14 +329,15 @@
   {% if listings %}
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
       {% for listing in listings %}
-        <a href="/listings/{{ listing.id }}?check_in={{ check_in }}&check_out={{ check_out }}&guests={{ guests }}"
-           class="bg-white rounded-2xl border border-[#dce0cf] overflow-hidden card-hover block"
-           data-reveal
-           data-reveal-delay="{{ (loop.index0 % 3) * 70 }}">
+        <div class="bg-white rounded-2xl border border-[#dce0cf] overflow-hidden card-hover flex flex-col"
+             data-scroll-reveal
+             data-reveal-delay="{{ (loop.index0 % 3) * 75 }}">
           <div class="aspect-[4/3] bg-[#1f2419] relative overflow-hidden">
-            <img src="{{ listing.primary_photo_url }}" alt="{{ listing.title }}" loading="lazy" class="w-full h-full object-cover" />
-            <div class="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-[#0b0c0a]/70 to-transparent pointer-events-none"></div>
-            <div class="absolute top-3 left-3 right-3 flex items-center justify-between gap-2">
+            <a href="/listings/{{ listing.id }}?check_in={{ check_in }}&check_out={{ check_out }}&guests={{ guests }}" class="block w-full h-full">
+              <img src="{{ listing.primary_photo_url }}" alt="{{ listing.title }}" loading="lazy" class="w-full h-full object-cover" />
+              <div class="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-[#0b0c0a]/75 to-transparent pointer-events-none"></div>
+            </a>
+            <div class="absolute top-3 left-3 right-3 flex items-center justify-between gap-2 pointer-events-none">
               {% if listing.instant_book %}
                 <span class="sj-pill">{{ t.instant_book }}</span>
               {% else %}
@@ -284,19 +347,33 @@
                 <span class="sj-pill">★ {{ listing.average_rating }}</span>
               {% endif %}
             </div>
-            <span class="sj-pill absolute bottom-3 left-3 !bg-[#0b0c0a]/90">
-              {{ listing.neighborhood or listing.city }}
+            <span class="sj-pill absolute bottom-3 left-3 !bg-[#0b0c0a]/90 pointer-events-none">
+              📍 {{ listing.neighborhood or listing.city }}
             </span>
+            <button type="button"
+                    data-open-modal
+                    data-modal-title="{{ listing.title }}"
+                    data-modal-badge="{{ listing.neighborhood or listing.city }}"
+                    data-modal-img="{{ listing.primary_photo_url }}"
+                    data-modal-price="{{ format_money(listing.price_per_night_cents) }} / {{ t.per_night }}"
+                    data-modal-desc="{{ listing.description }}"
+                    data-modal-href="/listings/{{ listing.id }}?check_in={{ check_in }}&check_out={{ check_out }}&guests={{ guests }}"
+                    data-modal-cta="Open &amp; Book Stay"
+                    class="sj-tappable absolute bottom-3 right-3 sj-pill !bg-white/90 !text-[#0b0c0a] hover:!bg-[#d4ddaa]">
+              Preview
+            </button>
           </div>
 
-          <div class="p-5">
-            <h3 class="font-bold text-[#0b0c0a] text-base line-clamp-1">{{ listing.title }}</h3>
-            <p class="text-sm text-[#4a4e42] mt-1">
-              {{ listing.property_type.replace('_', ' ').title() }} · Up to {{ listing.max_guests }} guests
-            </p>
-            <p class="text-xs text-[#5a5e50] mt-1">
-              {{ listing.bedrooms }} bedroom(s) · {{ listing.beds }} bed(s) · {{ listing.bathrooms }} bath(s)
-            </p>
+          <a href="/listings/{{ listing.id }}?check_in={{ check_in }}&check_out={{ check_out }}&guests={{ guests }}" class="p-5 flex-1 flex flex-col justify-between">
+            <div>
+              <h3 class="font-bold text-[#0b0c0a] text-base line-clamp-1">{{ listing.title }}</h3>
+              <p class="text-sm text-[#4a4e42] mt-1">
+                {{ listing.property_type.replace('_', ' ').title() }} · Up to {{ listing.max_guests }} guests
+              </p>
+              <p class="text-xs text-[#5a5e50] mt-1">
+                {{ listing.bedrooms }} bedroom(s) · {{ listing.beds }} bed(s) · {{ listing.bathrooms }} bath(s)
+              </p>
+            </div>
             <div class="mt-4 pt-3 border-t border-[#eceee2] flex items-center justify-between">
               <div class="flex items-baseline gap-1">
                 <span class="text-lg font-bold text-[#0b0c0a]">{{ format_money(listing.price_per_night_cents) }}</span>
@@ -304,12 +381,12 @@
               </div>
               <span class="text-xs font-bold uppercase tracking-wider text-[#666b2c]">View →</span>
             </div>
-          </div>
-        </a>
+          </a>
+        </div>
       {% endfor %}
     </div>
   {% else %}
-    <div class="bg-white rounded-2xl border border-[#dce0cf] p-12 text-center">
+    <div class="bg-white rounded-2xl border border-[#dce0cf] p-12 text-center" data-scroll-reveal>
       <p class="text-[#0b0c0a] font-semibold">No properties match your search criteria.</p>
       <a href="/#explore-stays" class="inline-block mt-3 btn-olive px-5 py-2 rounded-full text-sm font-semibold">Clear filters</a>
     </div>

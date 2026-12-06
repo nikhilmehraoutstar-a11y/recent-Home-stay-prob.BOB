@@ -150,8 +150,13 @@ def seed_initial_data(db: Session) -> None:
     db.add_all(listings)
     db.flush()
 
-    for idx, l in enumerate(listings, start=1):
-        db.add(ListingPhoto(listing_id=l.id, url=f"/static/uploads/sample_{idx}.svg", sort_order=0))
+    seed_photos = [
+        "/static/images/jabalpur/hero-bhedaghat.jpg",
+        "/static/images/jabalpur/narmada-valley.jpg",
+        "/static/images/jabalpur/balance-rock-sun.jpg",
+    ]
+    for idx, l in enumerate(listings):
+        db.add(ListingPhoto(listing_id=l.id, url=seed_photos[idx % len(seed_photos)], sort_order=0))
 
     # Seed one completed past booking with a review
     past_in = date.today() - timedelta(days=14)

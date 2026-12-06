@@ -192,7 +192,7 @@ def create_listing(
 
     urls = _save_uploads(photos)
     if not urls:
-        urls = ["/static/uploads/sample_1.svg"]
+        urls = ["/static/images/jabalpur/hero-bhedaghat.jpg"]
     for idx, url in enumerate(urls):
         db.add(ListingPhoto(listing_id=listing.id, url=url, sort_order=idx))
 

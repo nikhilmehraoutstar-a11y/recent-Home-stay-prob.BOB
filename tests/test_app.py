@@ -47,17 +47,22 @@ def test_home_and_search(client: TestClient):
     resp = client.get("/")
     assert resp.status_code == 200
     assert resp.headers.get("X-Content-Type-Options") == "nosniff"
-    assert "STAY IN THE HEART OF" in resp.text
+    assert "STAY IN JABALPUR" in resp.text
     assert "sj-editorial" in resp.text
+    assert "data-scroll-reveal" in resp.text
+    assert "sj-modal" in resp.text
     assert "Sunlit Cedar Loft" in resp.text
 
     for asset in (
         "/static/css/app.css",
         "/static/js/app.js",
-        "/static/images/hero-jabalpur.svg",
-        "/static/images/stay-bhedaghat.svg",
-        "/static/images/stay-dundri.svg",
-        "/static/images/stay-bargi.svg",
+        "/static/images/jabalpur/hero-bhedaghat.jpg",
+        "/static/images/jabalpur/narmada-valley.jpg",
+        "/static/images/jabalpur/dhuandhar-falls.jpg",
+        "/static/images/jabalpur/madan-mahal-fort.jpg",
+        "/static/images/jabalpur/balance-rock-sun.jpg",
+        "/static/images/jabalpur/chausath-yogini.jpg",
+        "/static/images/jabalpur/gwarighat-evening.jpg",
     ):
         assert client.get(asset).status_code == 200
 

@@ -33,9 +33,9 @@
   {% block head %}{% endblock %}
 </head>
 <body class="min-h-screen flex flex-col">
-  <header class="bg-[#0b0c0a]/95 text-white border-b border-white/10 backdrop-blur-md sticky top-0 z-40">
+  <header id="site-header" class="sj-header {% block header_class %}bg-[#0b0c0a]/95 border-b border-white/10 backdrop-blur-md sticky top-0{% endblock %} text-white z-40">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
-      <a href="/" class="flex items-center gap-2.5 group">
+      <a href="/" class="sj-tappable flex items-center gap-2.5 px-1.5 py-1 rounded-lg group">
         <span class="sj-display text-lg sm:text-xl tracking-tight text-white group-hover:text-[#d4ddaa] transition-colors">
           {{ settings.app_name }}
         </span>
@@ -45,31 +45,31 @@
       </a>
 
       <!-- Desktop Navigation -->
-      <nav aria-label="Main navigation" class="hidden md:flex items-center gap-5 text-sm font-medium text-white/85">
-        <a href="/#explore-stays" class="hover:text-[#d4ddaa] transition-colors">Explore</a>
+      <nav aria-label="Main navigation" class="hidden md:flex items-center gap-5 text-sm font-medium text-white/90">
+        <a href="/#explore-stays" class="sj-tappable px-2 py-1 rounded-md hover:text-[#d4ddaa] transition-colors">Explore</a>
         {% if user %}
-          <a href="/bookings" class="hover:text-[#d4ddaa] transition-colors">Trips</a>
-          <a href="/messages" class="hover:text-[#d4ddaa] transition-colors flex items-center gap-1.5">
+          <a href="/bookings" class="sj-tappable px-2 py-1 rounded-md hover:text-[#d4ddaa] transition-colors">Trips</a>
+          <a href="/messages" class="sj-tappable px-2 py-1 rounded-md hover:text-[#d4ddaa] transition-colors flex items-center gap-1.5">
             Messages
             {% if unread_count > 0 %}
               <span class="bg-[#d4ddaa] text-[#0b0c0a] text-xs font-bold px-1.5 py-0.5 rounded-full">{{ unread_count }}</span>
             {% endif %}
           </a>
           {% if user.role in ('host', 'admin') %}
-            <a href="/host" class="hover:text-[#d4ddaa] transition-colors">Host Dashboard</a>
+            <a href="/host" class="sj-tappable px-2 py-1 rounded-md hover:text-[#d4ddaa] transition-colors">Host Dashboard</a>
           {% endif %}
           {% if user.role == 'admin' %}
-            <a href="/admin" class="text-[#d4ddaa] hover:text-white transition-colors font-semibold">Admin</a>
+            <a href="/admin" class="sj-tappable px-2 py-1 rounded-md text-[#d4ddaa] hover:text-white transition-colors font-semibold">Admin</a>
           {% endif %}
-          <a href="/account" class="px-3.5 py-1.5 rounded-full border border-white/25 hover:bg-white/10 text-white transition-colors">
+          <a href="/account" class="sj-tappable px-3.5 py-1.5 rounded-full border border-white/25 hover:bg-white/10 text-white transition-colors">
             {{ user.full_name.split(' ')[0] }}
           </a>
           <form method="post" action="/logout" class="inline">
-            <button type="submit" class="text-white/70 hover:text-white transition-colors">Log out</button>
+            <button type="submit" class="sj-tappable px-2 py-1 rounded-md text-white/75 hover:text-white transition-colors">Log out</button>
           </form>
         {% else %}
-          <a href="/login" class="hover:text-[#d4ddaa] transition-colors">Log in</a>
-          <a href="/register" class="btn-olive px-4 py-2 rounded-full text-sm font-semibold">Sign up</a>
+          <a href="/login" class="sj-tappable px-2 py-1 rounded-md hover:text-[#d4ddaa] transition-colors">Log in</a>
+          <a href="/register" class="btn-olive px-4 py-2 rounded-lg text-sm font-semibold">Sign up</a>
         {% endif %}
       </nav>
 
@@ -79,38 +79,38 @@
               aria-expanded="false"
               aria-controls="mobile-menu-drawer"
               aria-label="Toggle navigation menu"
-              class="md:hidden inline-flex items-center justify-center p-2 rounded-lg border border-white/20 text-white hover:bg-white/10">
+              class="sj-tappable md:hidden inline-flex items-center justify-center p-2 rounded-lg border border-white/25 text-white hover:bg-white/10">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
           <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
         </svg>
       </button>
     </div>
 
-    <!-- Mobile Navigation Drawer -->
-    <div id="mobile-menu-drawer" class="hidden md:hidden bg-[#0b0c0a] border-t border-white/10 px-4 py-4">
-      <nav aria-label="Mobile navigation" class="flex flex-col gap-3 text-sm font-medium text-white/90">
-        <a href="/#explore-stays" class="py-1.5 hover:text-[#d4ddaa]">Explore Stays</a>
+    <!-- Animated Mobile Navigation Drawer -->
+    <div id="mobile-menu-drawer" aria-hidden="true" class="sj-mobile-drawer md:hidden bg-[#0b0c0a]/95 backdrop-blur-md border-t border-white/10 px-4">
+      <nav aria-label="Mobile navigation" class="flex flex-col gap-2 py-4 text-sm font-medium text-white/90">
+        <a href="/#explore-stays" class="sj-tappable py-2 px-2 rounded-lg hover:bg-white/10 hover:text-[#d4ddaa]">Explore Stays</a>
         {% if user %}
-          <a href="/bookings" class="py-1.5 hover:text-[#d4ddaa]">Trips</a>
-          <a href="/messages" class="py-1.5 hover:text-[#d4ddaa] flex items-center justify-between">
+          <a href="/bookings" class="sj-tappable py-2 px-2 rounded-lg hover:bg-white/10 hover:text-[#d4ddaa]">Trips</a>
+          <a href="/messages" class="sj-tappable py-2 px-2 rounded-lg hover:bg-white/10 hover:text-[#d4ddaa] flex items-center justify-between">
             <span>Messages</span>
             {% if unread_count > 0 %}
               <span class="bg-[#d4ddaa] text-[#0b0c0a] text-xs font-bold px-2 py-0.5 rounded-full">{{ unread_count }}</span>
             {% endif %}
           </a>
           {% if user.role in ('host', 'admin') %}
-            <a href="/host" class="py-1.5 hover:text-[#d4ddaa]">Host Dashboard</a>
+            <a href="/host" class="sj-tappable py-2 px-2 rounded-lg hover:bg-white/10 hover:text-[#d4ddaa]">Host Dashboard</a>
           {% endif %}
           {% if user.role == 'admin' %}
-            <a href="/admin" class="py-1.5 text-[#d4ddaa]">Admin</a>
+            <a href="/admin" class="sj-tappable py-2 px-2 rounded-lg hover:bg-white/10 text-[#d4ddaa]">Admin</a>
           {% endif %}
-          <a href="/account" class="py-1.5 hover:text-[#d4ddaa]">Account ({{ user.full_name.split(' ')[0] }})</a>
+          <a href="/account" class="sj-tappable py-2 px-2 rounded-lg hover:bg-white/10 hover:text-[#d4ddaa]">Account ({{ user.full_name.split(' ')[0] }})</a>
           <form method="post" action="/logout" class="pt-2 border-t border-white/10">
-            <button type="submit" class="w-full text-left py-1.5 text-white/70 hover:text-white">Log out</button>
+            <button type="submit" class="sj-tappable w-full text-left py-2 px-2 rounded-lg text-white/75 hover:bg-white/10 hover:text-white">Log out</button>
           </form>
         {% else %}
-          <a href="/login" class="py-1.5 hover:text-[#d4ddaa]">Log in</a>
-          <a href="/register" class="btn-olive text-center py-2.5 rounded-full font-semibold mt-1">Sign up</a>
+          <a href="/login" class="sj-tappable py-2 px-2 rounded-lg hover:bg-white/10 hover:text-[#d4ddaa]">Log in</a>
+          <a href="/register" class="btn-olive text-center py-2.5 rounded-lg font-semibold mt-1">Sign up</a>
         {% endif %}
       </nav>
     </div>
@@ -133,6 +133,38 @@
       </div>
     </div>
   </footer>
+
+  <!-- Reusable Animated Quick-View / Photo Lightbox Popup Modal -->
+  <div id="sj-modal" class="sj-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="sj-modal-title" aria-hidden="true">
+    <div class="sj-modal-panel overflow-hidden">
+      <div class="relative aspect-[16/10] bg-[#161b12]">
+        <img id="sj-modal-img" src="" alt="" class="w-full h-full object-cover" />
+        <button id="sj-modal-close"
+                type="button"
+                aria-label="Close popup"
+                class="sj-tappable absolute top-3 right-3 w-9 h-9 rounded-full bg-[#0b0c0a]/85 text-white flex items-center justify-center hover:bg-[#0b0c0a]">
+          ✕
+        </button>
+        <span id="sj-modal-badge" class="sj-pill absolute bottom-3 left-3">Jabalpur</span>
+      </div>
+      <div class="p-6">
+        <div class="flex flex-wrap items-baseline justify-between gap-2">
+          <h3 id="sj-modal-title" class="sj-display text-xl sm:text-2xl text-[#0b0c0a]">Stay Preview</h3>
+          <span id="sj-modal-price" class="text-base font-bold text-[#666b2c]"></span>
+        </div>
+        <p id="sj-modal-desc" class="mt-3 text-sm text-[#3c4034] leading-relaxed"></p>
+        <div class="mt-6 flex flex-wrap gap-3">
+          <a id="sj-modal-cta" href="/#explore-stays" class="btn-olive px-6 py-2.5 rounded-lg text-sm font-semibold">
+            View &amp; Book Stay
+          </a>
+          <button type="button" onclick="document.getElementById('sj-modal-close').click()"
+                  class="sj-tappable px-5 py-2.5 rounded-lg border border-[#dce0cf] text-sm font-medium text-[#0b0c0a] hover:bg-[#f6f6ef]">
+            Close
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <script src="/static/js/app.js"></script>
 </body>
