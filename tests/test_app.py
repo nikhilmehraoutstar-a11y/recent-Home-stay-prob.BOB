@@ -210,8 +210,7 @@ def test_city_selector_lists_active_listing_cities_and_filters(client: TestClien
     session, dependency = _test_db_session()
     try:
         host = session.query(User).filter_by(email="host@staylocal.test").one()
-        session.add(
-            Listing(
+        indore_listing = Listing(
                 host_id=host.id,
                 title="Indore Garden Apartment",
                 description="A quiet apartment in Indore.",
@@ -233,8 +232,9 @@ def test_city_selector_lists_active_listing_cities_and_filters(client: TestClien
                 instant_book=False,
                 status="active",
             )
-        )
+        session.add(indore_listing)
         session.commit()
+        indore_listing_id = indore_listing.id
     finally:
         _close_test_db_session(session, dependency)
 
@@ -250,6 +250,24 @@ def test_city_selector_lists_active_listing_cities_and_filters(client: TestClien
     assert "Indore Garden Apartment" in all_cities_page.text
     assert "Sunlit Cedar Loft" in all_cities_page.text
     assert '<option value="" selected>All Cities</option>' in all_cities_page.text
+
+    check_in = (date.today() + timedelta(days=30)).isoformat()
+    check_out = (date.today() + timedelta(days=32)).isoformat()
+    detail = client.get(
+        f"/listings/{indore_listing_id}?city=Indore&check_in={check_in}&check_out={check_out}"
+    )
+    assert detail.status_code == 200
+    assert "Bookings in Indore" in detail.text
+    assert f'action="/listings/{indore_listing_id}/book"' not in detail.text
+
+    _login(client, "guest@staylocal.test", "guest1234")
+    blocked_booking = client.post(
+        f"/listings/{indore_listing_id}/book",
+        data={"check_in": check_in, "check_out": check_out, "num_guests": "1"},
+        follow_redirects=False,
+    )
+    assert blocked_booking.status_code == 303
+    assert "Booking+requests+for+Indore" in blocked_booking.headers["location"]
 
 
 def test_live_endpoint_succeeds_without_database_access(client: TestClient):
