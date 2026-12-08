@@ -6,7 +6,7 @@ from xml.sax.saxutils import escape
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from fastapi.responses import PlainTextResponse, Response
-from sqlalchemy import or_
+from sqlalchemy import func, or_
 from sqlalchemy.orm import Session, joinedload
 
 from app.auth import get_current_user_optional
@@ -48,7 +48,7 @@ def _public_map_listing(listing: Listing, selected_city: str = "") -> Optional[d
     """Build a map payload that contains no exact coordinate or street address."""
     if not listing.location_confirmed or not valid_coordinates(listing.latitude, listing.longitude):
         return None
-    if is_known_fallback(
+    if listing.city.strip().casefold() == settings.city_name.casefold() and is_known_fallback(
         listing.latitude,
         listing.longitude,
         settings.city_config.get("default_map_center", {}),
@@ -108,7 +108,7 @@ def home(
     )
 
     if selected_city:
-        query = query.filter(Listing.city == selected_city)
+        query = query.filter(func.lower(Listing.city) == selected_city.casefold())
 
     if q.strip():
         term = f"%{q.strip()}%"
@@ -206,10 +206,13 @@ def listing_detail(
     location_is_confirmed = bool(
         listing.location_confirmed
         and valid_coordinates(listing.latitude, listing.longitude)
-        and not is_known_fallback(
-            listing.latitude,
-            listing.longitude,
-            settings.city_config.get("default_map_center", {}),
+        and (
+            listing.city.strip().casefold() != settings.city_name.casefold()
+            or not is_known_fallback(
+                listing.latitude,
+                listing.longitude,
+                settings.city_config.get("default_map_center", {}),
+            )
         )
     )
     exact_location_allowed = bool(
