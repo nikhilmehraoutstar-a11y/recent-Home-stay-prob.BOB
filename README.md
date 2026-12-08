@@ -76,10 +76,27 @@ Copy `.env.example` to `.env` and update:
    - `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `EMAIL_FROM`
    - *Note:* When left as placeholders, booking emails are logged to the server console.
 4. **Maps (`.env`):**
-   - `MAPS_PROVIDER` (defaults to `openstreetmap` with direct OpenStreetMap links, requiring no API key)
-   - `MAPS_API_KEY` (supply if you integrate Google Maps or Mapbox embeds).
+   - `MAPS_PROVIDER=google` enables Google Maps when `MAPS_API_KEY` is configured; OpenStreetMap is used as the interactive fallback when Google is unavailable.
+   - `MAPS_API_KEY` is a browser key. Restrict it in Google Cloud Console to your local and production website referrers and only Maps JavaScript API, Places API (New), and Geocoding API. Do not use a server secret here.
+   - Enable billing for the Google Cloud project. Create separate development and production keys where practical. The app does not need a Google key for the OpenStreetMap fallback or the Google Maps directions link.
+   - A host must select and confirm the map pin before a listing is included in public search maps. Existing listings stay unconfirmed after migration until their host verifies the location. Public map pins are rounded to neighbourhood-scale coordinates; the street address and exact pin are returned only to the host and a guest with a confirmed or completed booking.
+5. **Listing photo storage (`.env`):**
+   - `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, and `CLOUDINARY_API_SECRET` enable server-side photo uploads. Keep the API secret in your local `.env` or your hosting provider's secret settings; never commit it.
+   - `CLOUDINARY_FOLDER` optionally selects the Cloudinary folder (defaults to `stay/listing-photos`).
+   - If photo uploads are used, apply `migrations/001_add_listing_photo_public_id.sql` to the database before deploying the updated app. The migration only adds a nullable column and preserves existing rows. It is not run automatically by the app.
+   - The location migration is applied with `.venv/bin/python -m migrations.runner`. It checks the current schema and can be run repeatedly on SQLite or PostgreSQL; existing rows are preserved and receive `location_confirmed=false` only when the column is first added. It is not run at app startup. Back up the target database and verify its URL before running this command. The SQL file documents the runner rather than being executed directly.
 
 ---
+
+## Multi-city discovery and search
+
+The header city picker is driven by one source of truth: distinct `Listing.city` values for active listings in the database. It always includes **All Cities**. A city appears automatically when its first listing is active; no separate header, search, or template list needs updating.
+
+The selected city is kept in the `stay_city` first-party cookie and in the `city` query parameter. The homepage search applies that city to listing results. Choosing **All Cities** removes the city filter.
+
+### Booking configuration boundary
+
+The current `config/city_config.json` contains one city's currency, tax, map-centre, and regulatory settings (Jabalpur). To avoid applying Jabalpur's tax and local rules to another city, new-city listings are searchable and viewable, but new booking requests are disabled outside the configured city. Do not enable bookings for another city until pricing, currency, map defaults, taxes/fees, and local rental requirements are represented as city-specific configuration and covered by tests.
 
 ## City, Currency, Tax & Local Regulation Configuration
 
@@ -107,9 +124,42 @@ Short-term rental laws, hotel/lodging taxes, zoning rules, fire/safety inspectio
 
 ### 1. Required Production Services
 - **Database:** PostgreSQL (SQLite is for local development only; PaaS containers have ephemeral disks). `DATABASE_URL` automatically normalizes `postgres://` and `postgresql://` to `postgresql+psycopg://`.
-- **File Storage for Listing Photos:** By default, uploads are saved to `app/static/uploads/`. On platforms with ephemeral disks (Render, Railway, Fly), either mount a persistent disk and set `UPLOAD_DIR=/var/data/uploads`, or extend `app/routers/host.py` to upload to S3 / Cloudflare R2.
+- **File Storage for Listing Photos:** New host uploads are stored in Cloudinary when the `CLOUDINARY_*` settings are configured. Uploads accept up to five decoded JPG, PNG, WebP, or GIF images, each up to 8 MB; SVG is rejected and image metadata is removed before upload. Existing photo URLs continue to work.
 - **Payments:** Stripe (`STRIPE_SECRET_KEY`, `STRIPE_PUBLISHABLE_KEY`, `STRIPE_WEBHOOK_SECRET` pointing to `https://yourdomain.com/webhooks/stripe`).
-- **Email (optional for launch, recommended):** SMTP credentials (`SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `EMAIL_FROM`).
+- **Email:** Configure SMTP credentials (`SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `EMAIL_FROM`) to deliver notifications. When SMTP is unconfigured or fails, the app reports that delivery did not occur and does not log message bodies or recipient details.
+
+### Safe database migration management
+
+The migration manager is separate from application configuration. It does not load `.env` or use the application's `DATABASE_URL`. It prompts for the database URL with hidden input; never put a URL or password in a command, shell history, ticket, or log.
+
+1. First verify the target database name, hostname, and port in the database provider's dashboard. Use those exact values in `--expected-database`, `--expected-host`, and `--expected-port`. For local SQLite only, use the expected host `local` and port `0`; SQLite is refused when `--environment production` is selected.
+2. Inspect without making changes:
+
+   ```text
+   python -m migrations.manage status --environment production --expected-database DB_NAME --expected-host DB_HOST --expected-port DB_PORT
+   python -m migrations.manage plan --environment production --expected-database DB_NAME --expected-host DB_HOST --expected-port DB_PORT
+   ```
+
+   Each command asks for the URL using hidden input, verifies the supplied target against the connection, and asks you to type the expected target. `status` and `plan` do not create the migration-history table or change application schema.
+3. If a database has no migration history, `status` compares the full known effects for migrations 001–006. It labels each migration applied-untracked, pending, or ambiguous. It never guesses from one table/column. If any required effect is partial, has an unexpected definition, or cannot be verified, stop and inspect the schema manually. Do not baseline or apply an ambiguous migration.
+4. To adopt already-present migrations, select only identifiers shown as `applied-untracked`, review the displayed evidence, then complete the second confirmation with the exact database target and selected IDs:
+
+   ```text
+   python -m migrations.manage baseline --environment production --expected-database DB_NAME --expected-host DB_HOST --expected-port DB_PORT --migrations 001,002
+   ```
+
+   Baseline records checksums and an applied timestamp only; it does not run migration SQL. Baseline writes occur only after explicit selection and confirmation. The history table is not silently overwritten.
+5. To apply migrations, select only clearly pending IDs, in order, after reviewing `plan`. The manager verifies the target again, requires a second exact confirmation, and commits each migration's schema changes and history row together where the database supports transactional DDL:
+
+   ```text
+   python -m migrations.manage apply --environment production --expected-database DB_NAME --expected-host DB_HOST --expected-port DB_PORT --migrations 001,002
+   ```
+
+   PostgreSQL operations use an advisory lock. Local file-based SQLite operations use a process lock. Existing history checksums are verified; changed migration artifacts stop execution.
+6. Migration 001 is executed by the manager from its SQL artifact (with a dialect-aware SQLite path). Migrations 002–006 call their tested helper functions on the manager's explicitly verified connection. Do not use `python -m migrations.runner` for production migrations; that legacy runner uses the application's configured engine.
+7. After an error, do not rerun blindly. Check `status`, inspect the target schema and history row, and preserve logs that contain no connection URL. If a migration is ambiguous or incomplete, restore only into an isolated database from a verified backup, investigate there, and prepare a reviewed forward repair migration. Never drop or reset production data as recovery.
+
+The manager has not been run against production. A successful local test does not establish production migration status or readiness.
 
 ### 2. Security & Secrets Checklist
 - **Never commit `.env` or `staylocal.db`** (both are in `.gitignore`).
@@ -123,7 +173,7 @@ Short-term rental laws, hotel/lodging taxes, zoning rules, fire/safety inspectio
 1. Push `staylocal/` to a GitHub repository.
 2. In Render Dashboard, click **New → Blueprint** and select your repo. `render.yaml` provisions the web service + a managed PostgreSQL database (`staylocal-db`) and sets `/health` as the health check.
 3. Fill in `BASE_URL`, `STRIPE_*`, and `SMTP_*` environment variables in Render.
-4. *(Recommended)* Attach a Render Persistent Disk mounted at `/var/data/uploads` and set `UPLOAD_DIR=/var/data/uploads`.
+4. Set `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, and `CLOUDINARY_API_SECRET` as secret environment variables in Render. The Render blueprint declares these values as dashboard-supplied secrets.
 
 #### Option B: Railway / Heroku (`Procfile`)
 1. Connect your GitHub repo and add a PostgreSQL plugin.

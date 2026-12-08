@@ -24,6 +24,7 @@ CREATE TABLE IF NOT EXISTS listings (
     city VARCHAR(120) NOT NULL,
     latitude REAL NOT NULL DEFAULT 0.0,
     longitude REAL NOT NULL DEFAULT 0.0,
+    location_confirmed BOOLEAN NOT NULL DEFAULT FALSE,
     max_guests INTEGER NOT NULL DEFAULT 2,
     bedrooms INTEGER NOT NULL DEFAULT 1,
     beds INTEGER NOT NULL DEFAULT 1,
@@ -32,6 +33,9 @@ CREATE TABLE IF NOT EXISTS listings (
     cleaning_fee_cents INTEGER NOT NULL DEFAULT 0,
     amenities TEXT NOT NULL DEFAULT '[]', -- JSON array of amenity strings
     str_permit_number VARCHAR(100) NOT NULL DEFAULT '',
+    cancellation_policy_text TEXT,
+    cancellation_policy_version INTEGER NOT NULL DEFAULT 0,
+    cancellation_policy_updated_at TIMESTAMP,
     instant_book BOOLEAN NOT NULL DEFAULT 0,
     status VARCHAR(20) NOT NULL DEFAULT 'active', -- 'draft', 'pending', 'active', 'suspended'
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -42,6 +46,7 @@ CREATE TABLE IF NOT EXISTS listing_photos (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     listing_id INTEGER NOT NULL REFERENCES listings(id) ON DELETE CASCADE,
     url VARCHAR(500) NOT NULL,
+    public_id VARCHAR(255),
     caption VARCHAR(200) DEFAULT '',
     sort_order INTEGER NOT NULL DEFAULT 0
 );
@@ -62,13 +67,35 @@ CREATE TABLE IF NOT EXISTS bookings (
     total_cents INTEGER NOT NULL,
     host_payout_cents INTEGER NOT NULL,
     currency VARCHAR(10) NOT NULL DEFAULT 'USD',
-    status VARCHAR(30) NOT NULL DEFAULT 'pending_payment', -- 'pending_payment', 'pending_host', 'confirmed', 'declined', 'cancelled', 'completed'
-    payment_status VARCHAR(20) NOT NULL DEFAULT 'unpaid', -- 'unpaid', 'paid', 'refunded', 'mock_paid'
+    payment_flow VARCHAR(20) NOT NULL DEFAULT 'legacy_checkout',
+    status VARCHAR(30) NOT NULL DEFAULT 'requested', -- direct states plus retained legacy values
+    payment_status VARCHAR(40) NOT NULL DEFAULT 'not_due', -- direct states plus historical Stripe/mock states
     stripe_session_id VARCHAR(255) DEFAULT '',
     stripe_payment_intent_id VARCHAR(255) DEFAULT '',
+    request_expires_at TIMESTAMP,
+    cancelled_at TIMESTAMP,
+    expired_at TIMESTAMP,
+    cancelled_by VARCHAR(20),
+    cancellation_reason VARCHAR(40),
+    completed_at TIMESTAMP,
+    cancellation_policy_snapshot TEXT,
+    cancellation_policy_version_snapshot INTEGER,
+    cancellation_policy_accepted_at TIMESTAMP,
     guest_note TEXT DEFAULT '',
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS booking_payment_events (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    booking_id INTEGER NOT NULL REFERENCES bookings(id) ON DELETE CASCADE,
+    event_type VARCHAR(40) NOT NULL,
+    actor_id INTEGER NOT NULL REFERENCES users(id) ON DELETE RESTRICT,
+    amount_cents INTEGER NOT NULL CHECK (amount_cents > 0),
+    currency VARCHAR(10) NOT NULL,
+    method VARCHAR(30) NOT NULL,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE (booking_id, event_type)
 );
 
 CREATE TABLE IF NOT EXISTS blocked_dates (

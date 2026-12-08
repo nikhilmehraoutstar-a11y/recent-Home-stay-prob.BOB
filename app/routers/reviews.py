@@ -20,7 +20,9 @@ def create_review(
     booking = db.query(Booking).filter(Booking.id == booking_id, Booking.guest_id == user.id).first()
     if not booking:
         raise HTTPException(status_code=404, detail="Booking not found.")
-    if booking.status not in ("confirmed", "completed"):
+    if booking.status not in ("confirmed", "completed") or (
+        booking.payment_flow == "host_direct" and booking.status != "completed"
+    ):
         raise HTTPException(status_code=400, detail="Only confirmed or completed stays can be reviewed.")
     if db.query(Review).filter(Review.booking_id == booking.id).first():
         return RedirectResponse(f"/listings/{booking.listing_id}", status_code=303)

@@ -1,0 +1,12 @@
+-- Migration 003: direct-to-host booking lifecycle and external payment reports.
+-- Use the dialect-aware, idempotent runner; this SQL is documentation, not an
+-- instruction to run against production.
+--
+-- python -m migrations.runner 003
+--
+-- Existing booking statuses, payment statuses, Stripe session IDs, and
+-- PaymentIntent IDs are preserved. Existing rows receive payment_flow
+-- 'legacy_checkout'. New application bookings explicitly use 'host_direct'.
+-- The runner increases payment_status to VARCHAR(40) on PostgreSQL (SQLite does
+-- not enforce VARCHAR lengths), adds lifecycle timestamps, and creates an
+-- append-only host-reported payment event table with uniqueness constraints.

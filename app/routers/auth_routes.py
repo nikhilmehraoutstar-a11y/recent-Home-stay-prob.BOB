@@ -4,6 +4,7 @@ from fastapi import APIRouter, Depends, Form, Request
 from fastapi.responses import RedirectResponse
 from sqlalchemy.orm import Session
 
+from app.csrf import rotate_csrf_cookie
 from app.auth import (
     clear_session_cookie,
     get_current_user_optional,
@@ -67,6 +68,7 @@ def register_submit(
 
     resp = RedirectResponse("/host" if role == "host" else "/", status_code=303)
     set_session_cookie(resp, new_user.id)
+    rotate_csrf_cookie(request)
     return resp
 
 
@@ -104,13 +106,15 @@ def login_submit(
     target = "/admin" if user.role == "admin" else ("/host" if user.role == "host" else "/")
     resp = RedirectResponse(target, status_code=303)
     set_session_cookie(resp, user.id)
+    rotate_csrf_cookie(request)
     return resp
 
 
 @router.post("/logout")
-def logout():
+def logout(request: Request):
     resp = RedirectResponse("/", status_code=303)
     clear_session_cookie(resp)
+    rotate_csrf_cookie(request)
     return resp
 
 
@@ -140,10 +144,12 @@ def account_update(
     user: User = Depends(require_user),
     db: Session = Depends(get_db),
 ):
+    changing_role = become_host == "1" and user.role == "guest"
     user.full_name = full_name.strip() or user.full_name
     user.phone = phone.strip()
     user.bio = bio.strip()
-    if become_host == "1" and user.role == "guest":
+    if changing_role:
         user.role = "host"
+        rotate_csrf_cookie(request)
     db.commit()
     return RedirectResponse("/account?saved=1", status_code=303)

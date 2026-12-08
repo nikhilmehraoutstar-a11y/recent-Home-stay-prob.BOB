@@ -35,7 +35,7 @@ def _normalize_database_url(url: str) -> str:
 
 @dataclass
 class Settings:
-    app_name: str = os.getenv("APP_NAME", "StayJabalpur")
+    app_name: str = os.getenv("APP_NAME", "Stay")
     base_url: str = os.getenv("BASE_URL", "http://127.0.0.1:8000").rstrip("/")
     secret_key: str = os.getenv("SECRET_KEY", "dev-insecure-secret-change-in-production")
     environment: str = os.getenv("ENVIRONMENT", "development")
@@ -71,10 +71,16 @@ class Settings:
     maps_provider: str = os.getenv("MAPS_PROVIDER", "openstreetmap")
     maps_api_key: str = os.getenv("MAPS_API_KEY", "")
 
+    # Cloudinary (photo bytes stay server-side; never pass these secrets to templates)
+    cloudinary_cloud_name: str = os.getenv("CLOUDINARY_CLOUD_NAME", "")
+    cloudinary_api_key: str = os.getenv("CLOUDINARY_API_KEY", "")
+    cloudinary_api_secret: str = os.getenv("CLOUDINARY_API_SECRET", "")
+    cloudinary_folder: str = os.getenv("CLOUDINARY_FOLDER", "stay/listing-photos")
+
     city_config: Dict[str, Any] = field(default_factory=dict)
 
     def __post_init__(self) -> None:
-        if self.environment == "production" and (
+        if self.environment.lower() == "production" and (
             not self.secret_key
             or self.secret_key == "dev-insecure-secret-change-in-production"
             or "replace-with" in self.secret_key
@@ -82,6 +88,13 @@ class Settings:
             raise RuntimeError(
                 "SECRET_KEY must be set to a strong random value when ENVIRONMENT=production."
             )
+        if self.environment.lower() == "production":
+            if not self.database_url.startswith(("postgresql://", "postgresql+")):
+                raise RuntimeError(
+                    "DATABASE_URL must use PostgreSQL when ENVIRONMENT=production."
+                )
+            # Production must never seed demo accounts or sample marketplace data.
+            self.seed_demo_data = False
         self.reload_city_config()
 
     def reload_city_config(self) -> None:
@@ -133,6 +146,18 @@ class Settings:
             and self.smtp_password
             and "placeholder" not in self.smtp_password
         )
+
+    @property
+    def cloudinary_is_configured(self) -> bool:
+        return bool(self.cloudinary_cloud_name and self.cloudinary_api_key and self.cloudinary_api_secret)
+
+    def city_bookings_enabled(self, city: str) -> bool:
+        """Only enable booking where this single-city config is verified.
+
+        The current tax and compliance rules in city_config.json belong to
+        settings.city_name. A new listing city must not inherit them silently.
+        """
+        return bool(city and city.strip().casefold() == self.city_name.casefold())
 
     @property
     def currency(self) -> str:

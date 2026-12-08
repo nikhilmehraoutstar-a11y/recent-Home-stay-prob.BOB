@@ -1,0 +1,4 @@
+-- Apply migration 002 with `python -m migrations.runner`.
+-- The runner checks the SQLite schema before ALTER TABLE and uses PostgreSQL's
+-- ADD COLUMN IF NOT EXISTS. This keeps reruns safe on both supported databases.
+-- Existing listings receive FALSE and remain intact; hosts must confirm their pins.

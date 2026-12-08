@@ -60,7 +60,7 @@ def validate_booking_compliance(
             db.query(Booking)
             .filter(
                 Booking.listing_id == listing.id,
-                Booking.status.in_(["confirmed", "completed", "pending_host"]),
+                Booking.status.in_(["confirmed", "completed", "pending_host", "requested", "pending_payment"]),
                 Booking.check_in >= year_start,
                 Booking.check_in <= year_end,
             )

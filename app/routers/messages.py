@@ -1,7 +1,7 @@
 from typing import Dict, List, Optional
 
 from fastapi import APIRouter, Depends, Form, HTTPException, Request
-from fastapi.responses import RedirectResponse
+from fastapi.responses import JSONResponse, RedirectResponse
 from sqlalchemy import or_
 from sqlalchemy.orm import Session, joinedload
 
@@ -73,15 +73,6 @@ def thread_view(
         .all()
     )
 
-    # Mark incoming messages as read
-    changed = False
-    for m in msgs:
-        if m.recipient_id == user.id and not m.is_read:
-            m.is_read = True
-            changed = True
-    if changed:
-        db.commit()
-
     listing = db.query(Listing).filter(Listing.id == listing_id).first() if listing_id else None
 
     return render(
@@ -91,6 +82,36 @@ def thread_view(
         user=user,
         db=db,
     )
+
+
+@router.post("/{other_user_id}/read")
+def mark_thread_read(
+    other_user_id: int,
+    request: Request,
+    user: User = Depends(require_user),
+    db: Session = Depends(get_db),
+):
+    other = db.query(User).filter(User.id == other_user_id).first()
+    if not other or other.id == user.id:
+        raise HTTPException(status_code=404, detail="User not found.")
+
+    unread = (
+        db.query(Message)
+        .filter(
+            Message.sender_id == other.id,
+            Message.recipient_id == user.id,
+            Message.is_read == False,
+        )
+        .all()
+    )
+    for message in unread:
+        message.is_read = True
+    if unread:
+        db.commit()
+
+    if request.headers.get("x-requested-with") == "XMLHttpRequest":
+        return JSONResponse({"status": "read", "updated": len(unread)})
+    return RedirectResponse(f"/messages/{other.id}", status_code=303)
 
 
 @router.post("/send")

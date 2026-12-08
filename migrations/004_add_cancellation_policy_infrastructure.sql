@@ -1,0 +1,6 @@
+-- Migration 004: optional host cancellation policy and immutable booking snapshots.
+-- Run through the dialect-aware runner for SQLite or PostgreSQL:
+--   python -m migrations.runner 004
+-- Existing listings receive no published policy (NULL text); existing bookings
+-- receive no fabricated snapshot, acceptance time, cancellation actor or reason.
+-- Expiry has its own timestamp; cancelled_at remains reserved for cancellations.
