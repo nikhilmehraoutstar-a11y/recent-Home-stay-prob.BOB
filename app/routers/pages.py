@@ -1,5 +1,6 @@
 from datetime import date
 import re
+from urllib.parse import quote
 from typing import Optional
 from xml.sax.saxutils import escape
 
@@ -62,7 +63,7 @@ def _public_map_listing(listing: Listing, selected_city: str = "") -> Optional[d
         "longitude": longitude,
         "photo": listing.primary_photo_url,
         "price": format_money(listing.price_per_night_cents),
-        "href": f"/listings/{listing.id}" + (f"?city={selected_city}" if selected_city else ""),
+        "href": f"/listings/{listing.id}?city={quote(selected_city)}",
     }
 
 
