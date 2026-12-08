@@ -622,6 +622,10 @@ document.addEventListener("DOMContentLoaded", () => {
   if (detailMap) {
     const detailStatus = document.getElementById("listing-detail-map-status");
     const markerEnabled = detailMap.dataset.markerEnabled === "true";
+    if (!markerEnabled) {
+      detailMap.classList.add("hidden");
+      return;
+    }
     const fallbackCenter = defaultCenter();
     const lat = markerEnabled ? Number(detailMap.dataset.lat) : fallbackCenter.lat;
     const lng = markerEnabled ? Number(detailMap.dataset.lng) : fallbackCenter.lng;
