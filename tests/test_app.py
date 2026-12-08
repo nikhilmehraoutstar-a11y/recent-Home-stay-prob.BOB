@@ -903,7 +903,7 @@ def test_host_reported_receipt_and_refund_are_authorized_and_audited(client: Tes
     _login(client, "guest@staylocal.test", "guest1234")
     guest_history = client.get("/bookings")
     assert "The host reports issuing a direct refund" in guest_history.text
-    assert "StayJabalpur did not process or verify it" in guest_history.text
+    assert "Stay did not process or independently verify it" in guest_history.text
 
 
 def test_rejection_and_expiry_release_direct_booking_dates(client: TestClient):
@@ -1287,7 +1287,7 @@ def test_direct_booking_guest_and_host_interfaces(client: TestClient):
     assert guest_page.status_code == 200
     assert "Requested — waiting for host" in guest_page.text
     assert "Pay host at property" in guest_page.text
-    assert "StayJabalpur does not collect or verify payment" in guest_page.text
+    assert "Stay does not collect or verify payment" in guest_page.text
     assert "Continue legacy checkout" not in guest_page.text
 
     client.post("/logout")
