@@ -67,6 +67,16 @@ async def security_and_rate_limit_middleware(request: Request, call_next):
         clear_csrf_cookie(response)
     elif getattr(request.state, "csrf_cookie_value", None):
         set_csrf_cookie(response, request.state.csrf_cookie_value)
+    if "city" in request.query_params:
+        response.set_cookie(
+            key="stay_city",
+            value=request.query_params.get("city", ""),
+            max_age=60 * 60 * 24 * 30,
+            httponly=True,
+            secure=settings.environment == "production",
+            samesite="lax",
+            path="/",
+        )
     response.headers["X-Content-Type-Options"] = "nosniff"
     response.headers["X-Frame-Options"] = "DENY"
     response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
