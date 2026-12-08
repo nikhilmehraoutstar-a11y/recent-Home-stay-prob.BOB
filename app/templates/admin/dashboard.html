@@ -2,6 +2,7 @@
 {% block title %}Admin Dashboard — {{ settings.app_name }}{% endblock %}
 {% block content %}
 <h1 class="text-2xl font-bold mb-6">Admin Moderation &amp; Revenue Dashboard</h1>
+<p class="mb-5 rounded-xl border border-blue-200 bg-blue-50 p-3 text-sm text-blue-900">Revenue totals below include legacy StayJabalpur checkout records only. Host-reported direct payments and refunds are not counted as money collected or refunded by the platform.</p>
 
 <div class="grid grid-cols-1 sm:grid-cols-4 gap-4 mb-8">
   <div class="bg-white p-5 rounded-2xl border border-gray-200">
@@ -29,10 +30,11 @@
       {% for l in listings %}
         <div class="p-4 flex items-center justify-between gap-3 text-sm">
           <div>
-            <a href="/listings/{{ l.id }}" class="font-semibold hover:text-[#666b2c]">{{ l.title }}</a>
+            <a href="/listings/{{ l.id }}" class="font-semibold hover:text-[#16705f]">{{ l.title }}</a>
             <p class="text-xs text-gray-500">Host: {{ l.host.full_name }} · Permit: {{ l.str_permit_number or 'None' }} · Status: <strong>{{ l.status }}</strong></p>
           </div>
           <form method="post" action="/admin/listings/{{ l.id }}/status" class="flex gap-1">
+            {% include "partials/csrf_field.html" %}
             {% if l.status != 'active' %}
               <button name="status" value="active" class="px-2.5 py-1 rounded bg-emerald-600 text-white text-xs">Approve</button>
             {% endif %}
@@ -56,6 +58,7 @@
           </div>
           {% if u.id != user.id %}
             <form method="post" action="/admin/users/{{ u.id }}/toggle-active">
+              {% include "partials/csrf_field.html" %}
               <button type="submit" class="px-3 py-1 rounded border border-gray-300 text-xs hover:bg-gray-50">
                 {% if u.is_active %}Suspend{% else %}Reactivate{% endif %}
               </button>

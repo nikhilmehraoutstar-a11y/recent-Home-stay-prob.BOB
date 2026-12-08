@@ -1,19 +1,19 @@
 {% extends "base.html" %}
-{% block title %}{{ listing.title }} — {{ settings.app_name }}{% endblock %}
-{% block meta_description %}{{ listing.description[:155] }}{% endblock %}
-{% block og_title %}{{ listing.title }} — {{ settings.app_name }}{% endblock %}
-{% block og_description %}{{ listing.neighborhood or listing.city }} · {{ format_money(listing.price_per_night_cents) }} / night{% endblock %}
+{% block title %}{{ public_listing_title }} — {{ settings.app_name }}{% endblock %}
+{% block meta_description %}{{ public_listing_description[:155] }}{% endblock %}
+{% block og_title %}{{ public_listing_title }} — {{ settings.app_name }}{% endblock %}
+{% block og_description %}{{ public_listing_area }} · {{ format_money(listing.price_per_night_cents) }} / night{% endblock %}
 {% block head %}
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
   "@type": "LodgingBusiness",
-  "name": {{ listing.title|tojson }},
-  "description": {{ listing.description[:250]|tojson }},
+  "name": {{ public_listing_title|tojson }},
+  "description": {{ public_listing_description[:250]|tojson }},
   "address": {
     "@type": "PostalAddress",
-    "streetAddress": {{ listing.address|tojson }},
-    "addressLocality": {{ listing.city|tojson }},
+    {% if exact_location_allowed %}"streetAddress": {{ location_address|tojson }},{% endif %}
+    "addressLocality": {{ public_listing_city|tojson }},
     "addressRegion": {{ settings.city_config.get('region_or_state', '')|tojson }},
     "addressCountry": {{ settings.city_config.get('country_code', 'IN')|tojson }}
   },
@@ -35,9 +35,9 @@
 
 <div class="flex flex-col md:flex-row md:items-end justify-between gap-2 mb-6">
   <div>
-    <h1 class="text-2xl sm:text-3xl font-bold text-gray-900">{{ listing.title }}</h1>
+    <h1 class="text-2xl sm:text-3xl font-bold text-gray-900">{{ public_listing_title }}</h1>
     <p class="text-sm text-gray-600 mt-1">
-      {{ listing.neighborhood }}{% if listing.neighborhood %}, {% endif %}{{ listing.city }}
+      {{ public_listing_area }}
       · {{ listing.property_type.replace('_', ' ').title() }}
       {% if listing.reviews %} · ★ {{ listing.average_rating }} ({{ listing.reviews|length }} review{{ 's' if listing.reviews|length != 1 else '' }}){% endif %}
     </p>
@@ -52,47 +52,57 @@
 <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8" data-scroll-reveal>
   <button type="button"
           data-open-modal
-          data-modal-title="{{ listing.title }}"
-          data-modal-badge="{{ listing.neighborhood or listing.city }}"
+          data-modal-title="{{ public_listing_title }}"
+          data-modal-badge="{{ public_listing_area }}"
           data-modal-img="{{ listing.primary_photo_url }}"
           data-modal-price="{{ format_money(listing.price_per_night_cents) }} / {{ t.per_night }}"
-          data-modal-desc="{{ listing.description }}"
+          data-modal-desc="{{ public_listing_description }}"
           data-modal-href="#reviews"
           data-modal-cta="Read Guest Reviews"
           class="sj-tappable md:col-span-2 aspect-[16/10] bg-gray-100 rounded-2xl overflow-hidden block w-full text-left group">
-    <img src="{{ listing.primary_photo_url }}" alt="{{ listing.title }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+    <img src="{{ listing.primary_photo_url }}" alt="{{ public_listing_title }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
   </button>
   <div class="grid grid-cols-2 md:grid-cols-1 gap-4">
     {% for photo in listing.photos[1:3] %}
       <button type="button"
               data-open-modal
-              data-modal-title="{{ listing.title }}"
+              data-modal-title="{{ public_listing_title }}"
               data-modal-badge="Photo {{ loop.index + 1 }}"
               data-modal-img="{{ photo.url }}"
               data-modal-price="{{ format_money(listing.price_per_night_cents) }} / {{ t.per_night }}"
-              data-modal-desc="{{ listing.description }}"
+              data-modal-desc="{{ public_listing_description }}"
               data-modal-href="#reviews"
               data-modal-cta="Read Guest Reviews"
               class="sj-tappable aspect-[16/10] bg-gray-100 rounded-2xl overflow-hidden block w-full">
-        <img src="{{ photo.url }}" alt="{{ listing.title }}" loading="lazy" class="w-full h-full object-cover hover:scale-105 transition-transform duration-500" />
+        <img src="{{ photo.url }}" alt="{{ public_listing_title }}" loading="lazy" class="w-full h-full object-cover hover:scale-105 transition-transform duration-500" />
       </button>
     {% endfor %}
-    {% if listing.photos|length <= 1 %}
-      <div class="bg-gray-100 rounded-2xl p-6 flex flex-col justify-center text-sm text-gray-500">
-        <p class="font-semibold text-gray-700 mb-1">Location Map</p>
-        <p>Coordinates: {{ "%.4f"|format(listing.latitude) }}, {{ "%.4f"|format(listing.longitude) }}</p>
-        <p class="text-xs mt-2">Provider: {{ maps_provider }}{% if not maps_api_key or 'placeholder' in maps_api_key %} (using OpenStreetMap link){% endif %}</p>
-        <a target="_blank" rel="noopener"
-           href="https://www.openstreetmap.org/?mlat={{ listing.latitude }}&mlon={{ listing.longitude }}#map=15/{{ listing.latitude }}/{{ listing.longitude }}"
-           class="mt-3 text-[#666b2c] font-semibold hover:underline">Open in OpenStreetMap ↗</a>
-      </div>
-    {% endif %}
   </div>
 </div>
 
+<section class="mb-8 rounded-2xl border border-[#d3e2db] bg-white p-4 sm:p-5">
+  <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-4">
+    <div>
+      <h2 class="font-semibold text-[#10211e]">Location</h2>
+      <p class="text-sm text-[#52665f] mt-1">
+        {% if exact_location_allowed %}{{ location_address }}{% elif location_is_confirmed %}Approximate area · {{ listing.neighborhood or listing.city }}{% else %}The host is confirming this property’s location.{% endif %}
+      </p>
+    </div>
+    {% if directions_url %}
+      <a href="{{ directions_url }}" target="_blank" rel="noopener noreferrer" class="btn-olive px-4 py-2 rounded-lg text-sm font-semibold">Get Directions ↗</a>
+    {% endif %}
+  </div>
+  <div id="listing-detail-map" class="sj-map sj-map--detail"
+       data-lat="{{ map_latitude if location_is_confirmed else '' }}" data-lng="{{ map_longitude if location_is_confirmed else '' }}"
+       data-marker-enabled="{{ 'true' if map_marker_enabled else 'false' }}"
+       data-directions-url="{{ directions_url }}"
+       role="application" aria-label="{{ 'Exact property location' if exact_location_allowed else 'Approximate property area' }}"></div>
+  <p id="listing-detail-map-status" class="mt-2 text-xs text-[#61756e]" aria-live="polite">{% if exact_location_allowed %}Exact location visible to you as the host or a confirmed guest.{% elif location_is_confirmed %}The map pin is approximate. The exact address is shared after booking confirmation.{% else %}Map location unavailable until the host confirms the pin.{% endif %}</p>
+</section>
+
 <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
   <div class="lg:col-span-2 space-y-8">
-    <div class="bg-white p-6 rounded-2xl border border-[#dce0cf]" data-scroll-reveal>
+    <div class="bg-white p-6 rounded-2xl border border-[#d3e2db]" data-scroll-reveal>
       <div class="flex items-center justify-between border-b border-gray-100 pb-4 mb-4">
         <div>
           <h2 class="text-lg font-semibold">Hosted by {{ listing.host.full_name }}</h2>
@@ -107,7 +117,7 @@
           </a>
         {% endif %}
       </div>
-      <p class="text-gray-700 leading-relaxed whitespace-pre-line">{{ listing.description }}</p>
+      <p class="text-gray-700 leading-relaxed whitespace-pre-line">{{ public_listing_description }}</p>
     </div>
 
     <div class="bg-white p-6 rounded-2xl border border-gray-200">
@@ -139,7 +149,7 @@
                 <span class="text-amber-500 font-semibold">{{ '★' * rev.rating }}</span>
               </div>
               <p class="text-xs text-gray-400 mb-1">{{ rev.created_at.strftime('%b %d, %Y') }}</p>
-              <p class="text-sm text-gray-700">{{ rev.comment }}</p>
+              <p class="text-sm text-gray-700">{{ public_review_comments.get(rev.id, rev.comment) }}</p>
             </div>
           {% endfor %}
         </div>
@@ -156,14 +166,36 @@
           <span class="text-2xl font-bold">{{ format_money(listing.price_per_night_cents) }}</span>
           <span class="text-sm text-gray-500">/ {{ t.per_night }}</span>
         </div>
-        {% if listing.instant_book %}
-          <span class="text-xs font-semibold text-emerald-700 bg-emerald-50 px-2 py-1 rounded">Instant Book</span>
-        {% endif %}
+        <span class="text-xs font-semibold text-amber-800 bg-amber-50 px-2 py-1 rounded">Host approval required</span>
       </div>
+
+      {% if listing.status != 'active' %}
+        <p class="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
+          The host is not accepting new bookings for this property. Existing confirmed reservations remain available here.
+        </p>
+      {% else %}
 
       {% if error %}
         <div class="mb-4 p-3 bg-red-50 border border-red-200 text-red-700 text-sm rounded-lg">{{ error }}</div>
       {% endif %}
+
+      <div class="mb-4 rounded-xl border border-[#d3e2db] bg-[#f4f7f2] p-3 text-sm text-[#344b43]">
+        <p class="font-semibold">Request first · pay the host at the property</p>
+        <p class="mt-1">Submitting these dates sends a request. Your booking is not confirmed until the host accepts it. StayJabalpur does not collect, process, or verify this payment.</p>
+      </div>
+
+      <div class="mb-4 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
+        <p class="font-semibold">Cancellation terms</p>
+        {% if listing.cancellation_policy_text %}
+          <p class="mt-1 whitespace-pre-line">{{ listing.cancellation_policy_text }}</p>
+          <p class="mt-2 text-xs">Published policy version {{ listing.cancellation_policy_version }}. Any payment or refund is handled directly between you and the host; StayJabalpur does not process or verify it.</p>
+        {% else %}
+          <p class="mt-1">No cancellation policy published. Ask the host about their terms before requesting. Any payment or refund is handled directly between you and the host.</p>
+        {% endif %}
+        {% if user and user.id != listing.host_id %}
+          <a class="mt-2 inline-block font-semibold underline" href="/messages/{{ listing.host_id }}?listing_id={{ listing.id }}">Ask the host about cancellation terms</a>
+        {% endif %}
+      </div>
 
       <form method="get" action="/listings/{{ listing.id }}" class="mb-3">
         <div class="grid grid-cols-2 gap-2 mb-2">
@@ -202,33 +234,47 @@
                 <span>{{ format_money(quote.cleaning_fee_cents) }}</span>
               </div>
             {% endif %}
-            <div class="flex justify-between">
-              <span>Platform service fee</span>
-              <span>{{ format_money(quote.service_fee_cents) }}</span>
-            </div>
+            {% if quote.service_fee_cents > 0 %}
+              <div class="flex justify-between">
+                <span>Platform service fee</span>
+                <span>{{ format_money(quote.service_fee_cents) }}</span>
+              </div>
+            {% endif %}
             <div class="flex justify-between">
               <span>{{ quote.tax_label }}</span>
               <span>{{ format_money(quote.tax_cents) }}</span>
             </div>
             <div class="flex justify-between font-bold text-base border-t border-gray-200 pt-2">
-              <span>Total ({{ quote.currency }})</span>
+              <span>Total due to host if accepted ({{ quote.currency }})</span>
               <span>{{ format_money(quote.total_cents) }}</span>
             </div>
 
+            {% if quote.service_fee_cents == 0 %}
+              <p class="text-xs text-gray-500">No StayJabalpur checkout or service fee is included. Payment is made directly to the host at the property.</p>
+            {% endif %}
+
             <form method="post" action="/listings/{{ listing.id }}/book" class="pt-3 space-y-3">
+              {% include "partials/csrf_field.html" %}
               <input type="hidden" name="check_in" value="{{ check_in }}" />
               <input type="hidden" name="check_out" value="{{ check_out }}" />
               <input type="hidden" name="num_guests" value="{{ guests }}" />
               <textarea name="guest_note" rows="2" placeholder="Note to host (optional)"
                         class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm"></textarea>
+              {% if listing.cancellation_policy_text %}
+                <label class="flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-950">
+                  <input type="checkbox" name="accept_cancellation_policy" value="1" required class="mt-0.5" />
+                  <span>I have read and acknowledge the cancellation policy shown above. This request saves that version of the terms.</span>
+                </label>
+              {% endif %}
               <button type="submit" class="w-full btn-olive py-3 rounded-xl font-semibold">
-                {% if listing.instant_book %}{{ t.reserve }} &amp; Pay{% else %}Request to Book{% endif %}
+                Send Booking Request
               </button>
             </form>
           {% endif %}
         </div>
       {% else %}
-        <p class="text-xs text-gray-500 mt-2">Select check-in and check-out dates to see taxes, fees, and total.</p>
+        <p class="text-xs text-gray-500 mt-2">Select dates to see the amount due to the host if your request is accepted.</p>
+      {% endif %}
       {% endif %}
 
       {% if blocked_dates_iso %}

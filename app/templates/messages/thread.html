@@ -13,11 +13,21 @@
       </div>
     </div>
 
+    <form method="post" action="/messages/{{ other.id }}/read" data-mark-thread-read hidden>
+      {% include "partials/csrf_field.html" %}
+    </form>
+    <noscript>
+      <form method="post" action="/messages/{{ other.id }}/read" class="border-b border-gray-200 p-3 text-right">
+        {% include "partials/csrf_field.html" %}
+        <button type="submit" class="text-sm font-semibold text-[#16705f] hover:underline">Mark messages as read</button>
+      </form>
+    </noscript>
+
     <div class="p-4 space-y-3 max-h-[28rem] overflow-y-auto bg-gray-50">
       {% for m in messages %}
         <div class="flex {% if m.sender_id == user.id %}justify-end{% else %}justify-start{% endif %}">
           <div class="max-w-[75%] px-4 py-2.5 rounded-2xl text-sm
-            {% if m.sender_id == user.id %}bg-[#666b2c] text-white{% else %}bg-white border border-[#dce0cf] text-[#0b0c0a]{% endif %}">
+            {% if m.sender_id == user.id %}bg-[#16705f] text-white{% else %}bg-white border border-[#d3e2db] text-[#10211e]{% endif %}">
             <p>{{ m.body }}</p>
             <p class="text-[10px] opacity-75 mt-1">{{ m.created_at.strftime('%b %d, %H:%M') }}</p>
           </div>
@@ -28,6 +38,7 @@
     </div>
 
     <form method="post" action="/messages/send" class="p-4 border-t border-gray-200 flex gap-2">
+      {% include "partials/csrf_field.html" %}
       <input type="hidden" name="recipient_id" value="{{ other.id }}" />
       {% if listing %}<input type="hidden" name="listing_id" value="{{ listing.id }}" />{% endif %}
       <input type="text" name="body" required placeholder="Write a message..."

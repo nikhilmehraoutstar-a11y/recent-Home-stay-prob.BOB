@@ -31,3 +31,15 @@ services:
         sync: false
       - key: STRIPE_WEBHOOK_SECRET
         sync: false
+      - key: CLOUDINARY_CLOUD_NAME
+        sync: false
+      - key: CLOUDINARY_API_KEY
+        sync: false
+      - key: CLOUDINARY_API_SECRET
+        sync: false
+      - key: CLOUDINARY_FOLDER
+        value: stayjabalpur/listing-photos
+      - key: MAPS_PROVIDER
+        value: google
+      - key: MAPS_API_KEY
+        sync: false

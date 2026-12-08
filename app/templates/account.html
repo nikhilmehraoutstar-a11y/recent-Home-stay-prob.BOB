@@ -10,6 +10,7 @@
   {% endif %}
 
   <form method="post" action="/account" class="space-y-4">
+    {% include "partials/csrf_field.html" %}
     <div>
       <label class="block text-sm font-medium text-gray-700 mb-1">Full name</label>
       <input type="text" name="full_name" value="{{ user.full_name }}" required class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm" />

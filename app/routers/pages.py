@@ -1,4 +1,5 @@
 from datetime import date
+import re
 from typing import Optional
 from xml.sax.saxutils import escape
 
@@ -10,12 +11,59 @@ from sqlalchemy.orm import Session, joinedload
 from app.auth import get_current_user_optional
 from app.config import settings
 from app.database import get_db
-from app.models import BlockedDate, Listing, Review, User
+from app.models import Booking, BlockedDate, Listing, Review, User
 from app.services.availability import is_listing_available
-from app.services.pricing import calculate_booking_price
+from app.services.location import approximate_coordinates, is_known_fallback, valid_coordinates
+from app.services.pricing import calculate_booking_price, format_money
 from app.templating import render
 
 router = APIRouter()
+
+
+def _public_text(value: str, exact_address: str, latitude=None, longitude=None) -> str:
+    """Remove saved address fragments and exact coordinate strings from public text."""
+    public_value = value or ""
+    if exact_address:
+        address_parts = [exact_address.strip()]
+        address_parts.extend(part.strip() for part in exact_address.split(",") if part.strip())
+        # This also catches descriptions that omit a city or postal suffix.
+        for part in sorted(set(address_parts), key=len, reverse=True):
+            if len(part) >= 4:
+                public_value = re.sub(re.escape(part), "neighbourhood location", public_value, flags=re.IGNORECASE)
+    for coordinate in (latitude, longitude):
+        if coordinate is None:
+            continue
+        for formatted in {str(coordinate), f"{coordinate:.6f}", f"{coordinate:.5f}"}:
+            if formatted.strip("0."):
+                public_value = re.sub(
+                    rf"(?<![\d.]){re.escape(formatted)}(?![\d.])",
+                    "approximate location",
+                    public_value,
+                )
+    return public_value
+
+
+def _public_map_listing(listing: Listing) -> Optional[dict]:
+    """Build a map payload that contains no exact coordinate or street address."""
+    if not listing.location_confirmed or not valid_coordinates(listing.latitude, listing.longitude):
+        return None
+    if is_known_fallback(
+        listing.latitude,
+        listing.longitude,
+        settings.city_config.get("default_map_center", {}),
+    ):
+        return None
+    latitude, longitude = approximate_coordinates(listing.latitude, listing.longitude)
+    return {
+        "id": listing.id,
+        "title": _public_text(listing.title, listing.address, listing.latitude, listing.longitude),
+        "area": _public_text(listing.neighborhood or listing.city, listing.address, listing.latitude, listing.longitude),
+        "latitude": latitude,
+        "longitude": longitude,
+        "photo": listing.primary_photo_url,
+        "price": format_money(listing.price_per_night_cents),
+        "href": f"/listings/{listing.id}",
+    }
 
 
 def _parse_date(val: Optional[str]) -> Optional[date]:
@@ -85,6 +133,15 @@ def home(
             "property_type": property_type,
             "max_price": max_price or "",
             "date_error": date_error,
+            "public_map_listings": [item for listing in listings if (item := _public_map_listing(listing))],
+            "public_listing_fields": {
+                listing.id: {
+                    "title": _public_text(listing.title, listing.address, listing.latitude, listing.longitude),
+                    "description": _public_text(listing.description, listing.address, listing.latitude, listing.longitude),
+                    "area": _public_text(listing.neighborhood or listing.city, listing.address, listing.latitude, listing.longitude),
+                }
+                for listing in listings
+            },
         },
         user=user,
         db=db,
@@ -112,8 +169,56 @@ def listing_detail(
         .filter(Listing.id == listing_id)
         .first()
     )
-    if not listing or (listing.status != "active" and (not user or (user.id != listing.host_id and user.role != "admin"))):
+    has_confirmed_booking = False
+    if listing and user and user.id != listing.host_id:
+        has_confirmed_booking = (
+            db.query(Booking.id)
+            .filter(
+                Booking.listing_id == listing.id,
+                Booking.guest_id == user.id,
+                Booking.status.in_(("confirmed", "completed")),
+            )
+            .first()
+            is not None
+        )
+    is_host_or_admin = bool(listing and user and (user.id == listing.host_id or user.role == "admin"))
+    if not listing or (listing.status != "active" and not (is_host_or_admin or has_confirmed_booking)):
         raise HTTPException(status_code=404, detail="Listing not found.")
+    location_is_confirmed = bool(
+        listing.location_confirmed
+        and valid_coordinates(listing.latitude, listing.longitude)
+        and not is_known_fallback(
+            listing.latitude,
+            listing.longitude,
+            settings.city_config.get("default_map_center", {}),
+        )
+    )
+    exact_location_allowed = bool(
+        location_is_confirmed
+        and user
+        and (user.id == listing.host_id or has_confirmed_booking)
+    )
+    public_listing_city = (
+        listing.city
+        if exact_location_allowed
+        else _public_text(listing.city, listing.address, listing.latitude, listing.longitude)
+    )
+    public_review_comments = {
+        review.id: (
+            review.comment
+            if exact_location_allowed
+            else _public_text(review.comment, listing.address, listing.latitude, listing.longitude)
+        )
+        for review in listing.reviews
+    }
+    if location_is_confirmed and exact_location_allowed:
+        map_latitude, map_longitude = listing.latitude, listing.longitude
+    elif location_is_confirmed:
+        map_latitude, map_longitude = approximate_coordinates(listing.latitude, listing.longitude)
+    else:
+        default_center = settings.city_config.get("default_map_center", {})
+        map_latitude = float(default_center.get("lat", 23.1815))
+        map_longitude = float(default_center.get("lng", 79.9864))
 
     ci = _parse_date(check_in)
     co = _parse_date(check_out)
@@ -125,6 +230,7 @@ def listing_detail(
             listing.price_per_night_cents,
             listing.cleaning_fee_cents,
             (co - ci).days,
+            payment_flow="host_direct",
         )
 
     upcoming_blocked = (
@@ -150,6 +256,31 @@ def listing_detail(
             "error": error,
             "maps_provider": settings.maps_provider,
             "maps_api_key": settings.maps_api_key,
+            "location_is_confirmed": location_is_confirmed,
+            "exact_location_allowed": exact_location_allowed,
+            "location_address": listing.address if exact_location_allowed else "",
+            "public_listing_area": (
+                listing.neighborhood or listing.city
+                if exact_location_allowed
+                    else _public_text(listing.neighborhood or listing.city, listing.address, listing.latitude, listing.longitude)
+            ),
+            "public_listing_title": listing.title if exact_location_allowed else _public_text(listing.title, listing.address, listing.latitude, listing.longitude),
+            "public_listing_description": listing.description if exact_location_allowed else _public_text(listing.description, listing.address, listing.latitude, listing.longitude),
+            "public_listing_city": public_listing_city,
+            "public_review_comments": public_review_comments,
+            "map_latitude": map_latitude,
+            "map_longitude": map_longitude,
+            "map_marker_enabled": location_is_confirmed,
+            "directions_url": (
+                f"https://www.google.com/maps/dir/?api=1&destination={map_latitude}%2C{map_longitude}"
+                if location_is_confirmed
+                else ""
+            ),
+            "osm_directions_url": (
+                f"https://www.openstreetmap.org/?mlat={map_latitude}&mlon={map_longitude}"
+                if location_is_confirmed
+                else ""
+            ),
         },
         user=user,
         db=db,

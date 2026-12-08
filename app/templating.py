@@ -29,6 +29,7 @@ def render(
         "settings": settings,
         "t": get_translations(),
         "unread_count": 0,
+        "csrf_token": getattr(request.state, "csrf_token", ""),
         "canonical_url": f"{settings.base_url}{request.url.path}",
     }
     if user and db:

@@ -13,6 +13,7 @@
   <form method="post" enctype="multipart/form-data"
         action="{% if listing %}/host/listings/{{ listing.id }}/edit{% else %}/host/listings/new{% endif %}"
         class="space-y-5">
+    {% include "partials/csrf_field.html" %}
     <div>
       <label class="block text-sm font-medium text-gray-700 mb-1">Listing Title</label>
       <input type="text" name="title" required value="{{ listing.title if listing else '' }}"
@@ -34,7 +35,7 @@
       <div>
         <label class="block text-sm font-medium text-gray-700 mb-1">
           {{ settings.regulations.get('permit_label', 'STR Permit #') }}
-          {% if settings.regulations.get('require_str_permit') %}<span class="text-[#666b2c]">*</span>{% endif %}
+          {% if settings.regulations.get('require_str_permit') %}<span class="text-[#16705f]">*</span>{% endif %}
         </label>
         <input type="text" name="str_permit_number" value="{{ listing.str_permit_number if listing else '' }}"
                {% if settings.regulations.get('require_str_permit') %}required{% endif %}
@@ -48,18 +49,60 @@
       <textarea name="description" rows="4" required class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm">{{ listing.description if listing else '' }}</textarea>
     </div>
 
-    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-      <div class="sm:col-span-2">
-        <label class="block text-sm font-medium text-gray-700 mb-1">Street Address</label>
-        <input type="text" name="address" required value="{{ listing.address if listing else '' }}"
-               class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm" />
+    <section class="rounded-2xl border border-amber-200 bg-amber-50 p-4 space-y-2">
+      <label for="cancellation-policy" class="block text-sm font-semibold text-[#10211e]">Optional cancellation policy</label>
+      <textarea id="cancellation-policy" name="cancellation_policy_text" rows="5" maxlength="5000"
+                placeholder="Write the exact cancellation terms guests should read before requesting a stay."
+                class="w-full border border-amber-300 rounded-lg px-3 py-2 text-sm">{{ cancellation_policy_text|default(listing.cancellation_policy_text if listing else '') }}</textarea>
+      <p class="text-xs text-amber-900">This text is shown to guests and saved with each new booking request. StayJabalpur does not collect or refund direct host payments. Avoid terms you cannot honor.</p>
+      {% if listing and listing.cancellation_policy_updated_at %}<p class="text-xs text-gray-600">Published policy version {{ listing.cancellation_policy_version }} · updated {{ listing.cancellation_policy_updated_at.strftime('%b %d, %Y') }}</p>{% endif %}
+    </section>
+
+    <section class="rounded-2xl border border-[#d3e2db] bg-[#f9fbf9] p-4 sm:p-5 space-y-4"
+             data-location-picker
+             data-initial-lat="{{ listing.latitude if listing and listing.location_confirmed else '' }}"
+             data-initial-lng="{{ listing.longitude if listing and listing.location_confirmed else '' }}"
+             data-initial-confirmed="{{ 'true' if listing and listing.location_confirmed else 'false' }}"
+             data-city-center-lat="{{ settings.city_config.get('default_map_center', {}).get('lat', 23.1815) }}"
+             data-city-center-lng="{{ settings.city_config.get('default_map_center', {}).get('lng', 79.9864) }}"
+             data-provider="{{ maps_provider|default(settings.maps_provider) }}">
+      <div>
+        <h2 class="font-semibold text-[#10211e]">Property location</h2>
+        <p class="mt-1 text-sm text-[#52665f]">Search for the address, use your location, or place the pin by hand. Your exact location is shared only with you and confirmed guests.</p>
       </div>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div class="sm:col-span-2">
+          <label for="listing-address" class="block text-sm font-medium text-gray-700 mb-1">Street Address</label>
+          <input id="listing-address" type="text" name="address" required value="{{ listing.address if listing else '' }}"
+                 autocomplete="street-address"
+                 class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm" />
+          <div id="address-autocomplete" class="mt-2"></div>
+        </div>
+        <div class="flex items-end">
+          <button type="button" data-use-current-location class="w-full border border-[#16705f] text-[#125548] rounded-lg px-3 py-2 text-sm font-semibold hover:bg-[#e9f5ef]">
+            Use my current location
+          </button>
+        </div>
+      </div>
+      <div id="host-location-map" class="sj-map sj-map--host" role="application" aria-label="Select the property location"></div>
+      <p id="location-status" class="text-sm text-[#52665f]" aria-live="polite">Choose a location on the map to place the pin.</p>
+      <input type="hidden" name="latitude" value="{{ listing.latitude if listing and listing.location_confirmed else '' }}" />
+      <input type="hidden" name="longitude" value="{{ listing.longitude if listing and listing.location_confirmed else '' }}" />
+      <label class="flex items-start gap-2 text-sm text-[#10211e]">
+        <input type="checkbox" name="location_confirmed" value="1"
+               {% if listing and listing.location_confirmed %}checked{% endif %}
+               class="mt-0.5" required />
+        <span>I confirm this address and map pin show the actual property location.</span>
+      </label>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
       <div>
         <label class="block text-sm font-medium text-gray-700 mb-1">Neighborhood</label>
         <input type="text" name="neighborhood" value="{{ listing.neighborhood if listing else '' }}"
                class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm" />
       </div>
-    </div>
+      <div class="sm:col-span-2"></div>
+      </div>
+    </section>
 
     <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
       <div>
@@ -107,14 +150,33 @@
       </div>
     </div>
 
+    {% if listing and listing.photos %}
+      <div>
+        <label class="block text-sm font-medium text-gray-700 mb-2">Current Photos</label>
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+          {% for photo in listing.photos %}
+            <label class="border border-gray-200 rounded-xl p-2 text-sm">
+              <img src="{{ photo.url }}" alt="Photo of {{ listing.title }}" loading="lazy" class="w-full aspect-[4/3] object-cover rounded-lg bg-gray-100" />
+              <span class="mt-2 flex items-center gap-2 text-red-700">
+                <input type="checkbox" name="remove_photo_ids" value="{{ photo.id }}" />
+                Remove this photo
+              </span>
+            </label>
+          {% endfor %}
+        </div>
+      </div>
+    {% endif %}
+
     <div>
-      <label class="block text-sm font-medium text-gray-700 mb-1">Upload Photos (JPG, PNG, WebP)</label>
-      <input type="file" name="photos" multiple accept="image/*" class="text-sm text-gray-600" />
+      <label class="block text-sm font-medium text-gray-700 mb-1">Add Photos (JPG, PNG, WebP, or GIF; up to 8 MB each)</label>
+      <input type="file" name="photos" multiple accept="image/jpeg,image/png,image/webp,image/gif" class="text-sm text-gray-600" />
+      <p class="mt-1 text-xs text-gray-500">Up to 5 JPG, PNG, WebP, or GIF photos. Each file can be up to 8 MB; SVG files are not accepted.</p>
+      {% if listing %}<p class="mt-1 text-xs text-gray-500">New photos are added to the property. Select any current photos above to remove them when you save.</p>{% endif %}
     </div>
 
     <label class="flex items-center gap-2 text-sm">
       <input type="checkbox" name="instant_book" value="1" {% if listing and listing.instant_book %}checked{% endif %} />
-      <span>Enable Instant Book (guests are confirmed immediately upon payment)</span>
+      <span>Legacy checkout setting: confirm after platform payment. New direct-to-host requests still require host approval.</span>
     </label>
 
     <div class="flex gap-3 pt-2">

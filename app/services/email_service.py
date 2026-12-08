@@ -8,9 +8,9 @@ logger = logging.getLogger("staylocal.email")
 
 
 def send_email(to_email: str, subject: str, body: str) -> bool:
-    """Send email via SMTP when configured; otherwise log to console for local dev."""
+    """Send email via configured SMTP, never logging message or recipient data."""
     if not settings.smtp_is_configured:
-        logger.info("[EMAIL MOCK] To=%s | Subject=%s | Body=%s", to_email, subject, body.replace("\n", " "))
+        logger.warning("Email delivery is not configured; notification was not sent.")
         return False
 
     msg = EmailMessage()
@@ -19,8 +19,14 @@ def send_email(to_email: str, subject: str, body: str) -> bool:
     msg["Subject"] = subject
     msg.set_content(body)
 
-    with smtplib.SMTP(settings.smtp_host, settings.smtp_port, timeout=10) as server:
-        server.starttls()
-        server.login(settings.smtp_user, settings.smtp_password)
-        server.send_message(msg)
+    try:
+        with smtplib.SMTP(settings.smtp_host, settings.smtp_port, timeout=10) as server:
+            server.starttls()
+            server.login(settings.smtp_user, settings.smtp_password)
+            server.send_message(msg)
+    except Exception:
+        # SMTP exceptions may include recipient addresses or message metadata.
+        # Report the failure without logging exception details or message content.
+        logger.error("Email delivery failed; notification was not sent.")
+        return False
     return True

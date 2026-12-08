@@ -7,6 +7,7 @@
     <div class="mb-4 p-3 bg-red-50 border border-red-200 text-red-700 text-sm rounded-lg">{{ error }}</div>
   {% endif %}
   <form method="post" action="/login" class="space-y-4">
+    {% include "partials/csrf_field.html" %}
     <div>
       <label class="block text-sm font-medium text-gray-700 mb-1">Email</label>
       <input type="email" name="email" required class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm" />
@@ -20,7 +21,7 @@
     </button>
   </form>
   <p class="mt-4 text-sm text-gray-600 text-center">
-    New here? <a href="/register" class="text-[#666b2c] font-semibold hover:underline">Create an account</a>
+    New here? <a href="/register" class="text-[#16705f] font-semibold hover:underline">Create an account</a>
   </p>
   {% if settings.seed_demo_data %}
   <div class="mt-6 p-3 bg-gray-50 rounded-lg text-xs text-gray-600 space-y-1">

@@ -3,15 +3,18 @@ from sqlalchemy.orm import declarative_base, sessionmaker
 
 from app.config import settings
 
-connect_args = {}
-if settings.database_url.startswith("sqlite"):
-    connect_args = {"check_same_thread": False}
 
-engine = create_engine(
-    settings.database_url,
-    connect_args=connect_args,
-    future=True,
-)
+def create_database_engine(database_url: str):
+    """Build an engine with conservative dialect-specific connection options."""
+    options = {"future": True}
+    if database_url.startswith("sqlite"):
+        options["connect_args"] = {"check_same_thread": False}
+    elif database_url.startswith(("postgresql://", "postgresql+")):
+        options["pool_pre_ping"] = True
+    return create_engine(database_url, **options)
+
+
+engine = create_database_engine(settings.database_url)
 
 if settings.database_url.startswith("sqlite"):
     @event.listens_for(engine, "connect")
