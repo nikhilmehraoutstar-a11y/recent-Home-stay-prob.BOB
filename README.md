@@ -88,6 +88,16 @@ Copy `.env.example` to `.env` and update:
 
 ---
 
+## Multi-city discovery and search
+
+The header city picker is driven by one source of truth: distinct `Listing.city` values for active listings in the database. It always includes **All Cities**. A city appears automatically when its first listing is active; no separate header, search, or template list needs updating.
+
+The selected city is kept in the `stay_city` first-party cookie and in the `city` query parameter. The homepage search applies that city to listing results. Choosing **All Cities** removes the city filter.
+
+### Booking configuration boundary
+
+The current `config/city_config.json` contains one city's currency, tax, map-centre, and regulatory settings (Jabalpur). To avoid applying Jabalpur's tax and local rules to another city, new-city listings are searchable and viewable, but new booking requests are disabled outside the configured city. Do not enable bookings for another city until pricing, currency, map defaults, taxes/fees, and local rental requirements are represented as city-specific configuration and covered by tests.
+
 ## City, Currency, Tax & Local Regulation Configuration
 
 Edit `config/city_config.json` to match your city:
