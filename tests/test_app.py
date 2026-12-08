@@ -257,7 +257,7 @@ def test_city_selector_lists_active_listing_cities_and_filters(client: TestClien
         f"/listings/{indore_listing_id}?city=Indore&check_in={check_in}&check_out={check_out}"
     )
     assert detail.status_code == 200
-    assert "Bookings in Indore" in detail.text
+    assert "Listings in Indore can be explored" in detail.text
     assert f'action="/listings/{indore_listing_id}/book"' not in detail.text
 
     _login(client, "guest@staylocal.test", "guest1234")
