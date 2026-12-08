@@ -1,78 +1,107 @@
 {% extends "base.html" %}
 {% block title %}My Trips — {{ settings.app_name }}{% endblock %}
 {% block content %}
-<h1 class="text-2xl font-bold mb-6">My Trips &amp; Bookings</h1>
+<header class="mb-6">
+  <p class="text-xs font-semibold uppercase tracking-wider text-[#61756e]">Your travel</p>
+  <h1 class="text-2xl font-bold text-[#10211e]">My Trips &amp; Bookings</h1>
+  <p class="mt-1 text-sm text-gray-600">Booking status and payment status are shown separately.</p>
+</header>
 
-{% if confirmed_id %}
-  <div class="mb-6 p-4 bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-xl text-sm">
-    Booking #{{ confirmed_id }} payment received! Check your email (or server logs in dev mode) for confirmation details.
+{% set requested_bookings = bookings | selectattr('id', 'equalto', requested_id) | list if requested_id else [] %}
+{% if requested_bookings %}
+  <div class="mb-6 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-900" role="status">
+    <p class="font-semibold">Booking request submitted</p>
+    <p class="mt-1">Your request was sent to the host. It is still <strong>Requested</strong> and is not confirmed until the host accepts it. No payment was made to Stay.</p>
   </div>
 {% endif %}
 
 {% if bookings %}
   <div class="space-y-4">
     {% for b in bookings %}
-      <div class="bg-white p-5 rounded-2xl border border-gray-200 flex flex-col md:flex-row gap-5 justify-between">
-        <div class="flex gap-4">
-          <img src="{{ b.listing.primary_photo_url }}" alt="{{ b.listing.title }}" class="w-28 h-24 object-cover rounded-xl bg-gray-100 shrink-0" />
-          <div>
-            <a href="/listings/{{ b.listing_id }}" class="font-semibold text-lg text-[#0b0c0a] hover:text-[#666b2c]">{{ b.listing.title }}</a>
-            <p class="text-sm text-gray-500">{{ b.check_in }} → {{ b.check_out }} · {{ b.nights }} night(s) · {{ b.num_guests }} guest(s)</p>
-            <p class="text-sm font-semibold mt-1">{{ format_money(b.total_cents) }} <span class="text-xs font-normal text-gray-500">({{ b.payment_status }})</span></p>
-            <span class="inline-block mt-2 text-xs font-semibold px-2.5 py-0.5 rounded-full
-              {% if b.status in ('confirmed', 'completed') %}bg-emerald-100 text-emerald-800
-              {% elif b.status in ('pending_host', 'pending_payment') %}bg-amber-100 text-amber-800
-              {% else %}bg-gray-100 text-gray-700{% endif %}">
-              {{ b.status.replace('_', ' ').title() }}
-            </span>
+      {% set direct = b.payment_flow == 'host_direct' %}
+      {% set booking_labels = {'requested': 'Requested — waiting for host', 'confirmed': 'Confirmed', 'rejected': 'Rejected', 'cancelled': 'Cancelled', 'expired': 'Expired', 'completed': 'Completed', 'pending_host': 'Legacy request — awaiting host', 'pending_payment': 'Legacy payment pending', 'declined': 'Legacy request declined'} %}
+      {% set payment_labels = {'not_due': 'Not due yet', 'pay_at_property': 'Pay host at property', 'reported_received_by_host': 'Host reports payment received', 'reported_refunded_by_host': 'Host reports refund issued directly', 'not_applicable': 'Not applicable', 'paid': 'Paid through legacy checkout', 'mock_paid': 'Legacy test payment recorded', 'unpaid': 'Legacy payment unpaid', 'refunded': 'Legacy refund recorded'} %}
+      <article class="booking-card rounded-2xl border border-[#dbe3df] bg-white p-4 sm:p-5">
+        <div class="flex flex-col sm:flex-row gap-4">
+          <img src="{{ b.listing.primary_photo_url }}" alt="{{ b.listing.title }}" class="h-36 w-full rounded-xl bg-gray-100 object-cover sm:h-28 sm:w-36 sm:shrink-0" />
+          <div class="min-w-0 flex-1">
+            <div class="flex flex-wrap items-start justify-between gap-2">
+              <div>
+                <a href="/listings/{{ b.listing_id }}" class="font-semibold text-lg text-[#10211e] hover:text-[#16705f]">{{ b.listing.title }}</a>
+                <p class="text-sm text-gray-600">{{ b.check_in }} → {{ b.check_out }} · {{ b.nights }} night(s) · {{ b.num_guests }} guest(s)</p>
+              </div>
+              <span class="status-pill {% if b.status in ('confirmed', 'completed') %}status-pill--success{% elif b.status in ('requested', 'pending_host', 'pending_payment') %}status-pill--pending{% elif b.status in ('rejected', 'cancelled', 'expired', 'declined') %}status-pill--muted{% else %}status-pill--muted{% endif %}">{{ booking_labels.get(b.status, b.status.replace('_', ' ').title()) }}</span>
+            </div>
+
+            <div class="mt-3 grid grid-cols-1 gap-2 text-sm sm:grid-cols-2">
+              <p><span class="text-gray-500">Agreed amount:</span> <strong>{{ format_money(b.total_cents) }} {{ b.currency }}</strong></p>
+              <p><span class="text-gray-500">Payment:</span> <strong>{{ payment_labels.get(b.payment_status, b.payment_status.replace('_', ' ').title()) }}</strong></p>
+            </div>
+            {% if direct %}
+              {% if b.payment_status == 'reported_received_by_host' %}
+                <p class="mt-2 rounded-lg bg-amber-50 p-2 text-xs text-amber-900">This is a report from the host. Stay did not process or independently verify the payment.</p>
+              {% elif b.payment_status == 'reported_refunded_by_host' %}
+                <p class="mt-2 rounded-lg bg-amber-50 p-2 text-xs text-amber-900">The host reports issuing this refund directly. Stay did not process or independently verify it.</p>
+              {% elif b.status == 'confirmed' %}
+                <p class="mt-2 text-xs text-[#52665f]">Your booking is confirmed. Pay the host directly at the property; Stay does not collect or verify payment.</p>
+              {% elif b.status == 'requested' %}
+                <p class="mt-2 text-xs text-[#52665f]">No payment is due to Stay while you wait for the host’s decision.</p>
+              {% endif %}
+            {% else %}
+              <p class="mt-2 text-xs text-[#52665f]">Historical booking · payment flow: Stay Checkout. This record is separate from current direct-to-host bookings.</p>
+            {% endif %}
+
+            {% include "partials/booking_cancellation_details.html" %}
+
+            {% if b.payment_events %}
+              <div class="mt-3 border-t border-gray-100 pt-2 text-xs text-gray-500">
+                {% for event in b.payment_events %}
+                  <p>{{ 'Host reported receipt' if event.event_type == 'host_reported_receipt' else 'Host reported direct refund' }} · {{ format_money(event.amount_cents) }} {{ event.currency }} · {{ event.method.replace('_', ' ') }} · {{ event.created_at.strftime('%b %d, %Y') }}</p>
+                {% endfor %}
+              </div>
+            {% endif %}
           </div>
         </div>
 
-        <div class="flex flex-col justify-between items-end gap-2">
-          <div class="flex gap-2">
-            <a href="/messages/{{ b.listing.host_id }}?listing_id={{ b.listing_id }}"
-               class="px-3 py-1.5 rounded-lg border border-gray-300 text-xs font-medium hover:bg-gray-50">
-              Message Host
-            </a>
-            {% if b.status == 'pending_payment' %}
-              <a href="/bookings/{{ b.id }}/checkout" class="px-3 py-1.5 rounded-lg btn-olive text-xs font-semibold">
-                Complete Payment
-              </a>
-            {% endif %}
-            {% if b.status in ('pending_payment', 'pending_host', 'confirmed') %}
-              <form method="post" action="/bookings/{{ b.id }}/cancel">
-                <button type="submit" class="px-3 py-1.5 rounded-lg border border-red-200 text-red-600 text-xs font-medium hover:bg-red-50">
-                  Cancel
-                </button>
+        <div class="mt-4 flex flex-col gap-2 border-t border-gray-100 pt-3 sm:flex-row sm:flex-wrap sm:items-center">
+          <a href="/messages/{{ b.listing.host_id }}?listing_id={{ b.listing_id }}" class="booking-action booking-action--secondary">Message Host</a>
+          {% if not direct and b.status == 'pending_payment' %}
+            <a href="/bookings/{{ b.id }}/checkout" class="booking-action booking-action--primary">Continue legacy checkout</a>
+          {% endif %}
+          {% if (direct and b.status in ('requested', 'confirmed')) or (not direct and b.status in ('pending_payment', 'pending_host', 'confirmed')) %}
+            <form method="post" action="/bookings/{{ b.id }}/cancel" class="sm:ml-auto">
+              {% include "partials/csrf_field.html" %}
+              <label class="sr-only" for="cancel-reason-{{ b.id }}">Optional cancellation reason</label>
+              <select id="cancel-reason-{{ b.id }}" name="reason" class="booking-field">
+                <option value="">Reason (optional)</option><option value="changed_plans">Plans changed</option><option value="travel_disruption">Travel disruption</option><option value="other">Other</option>
+              </select>
+              <button type="submit" class="booking-action booking-action--danger">Cancel booking</button>
+            </form>
+          {% endif %}
+
+          {% if (direct and b.status == 'completed') or (not direct and b.status in ('confirmed', 'completed')) %}
+            {% if not b.review %}
+              <form method="post" action="/bookings/{{ b.id }}/review" class="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:items-center sm:ml-auto">
+                {% include "partials/csrf_field.html" %}
+                <select name="rating" aria-label="Review rating" class="booking-field">
+                  <option value="5">★★★★★ (5)</option><option value="4">★★★★ (4)</option><option value="3">★★★ (3)</option><option value="2">★★ (2)</option><option value="1">★ (1)</option>
+                </select>
+                <input type="text" name="comment" placeholder="Leave a review" required class="booking-field min-w-0 sm:w-48" />
+                <button type="submit" class="booking-action booking-action--secondary">Post review</button>
               </form>
             {% endif %}
-          </div>
-
-          {% if b.status in ('confirmed', 'completed') and not b.review %}
-            <form method="post" action="/bookings/{{ b.id }}/review" class="flex flex-wrap items-center gap-2 mt-2">
-              <select name="rating" class="border border-gray-300 rounded-lg px-2 py-1 text-xs">
-                <option value="5">★★★★★ (5)</option>
-                <option value="4">★★★★ (4)</option>
-                <option value="3">★★★ (3)</option>
-                <option value="2">★★ (2)</option>
-                <option value="1">★ (1)</option>
-              </select>
-              <input type="text" name="comment" placeholder="Leave a review..." required class="border border-gray-300 rounded-lg px-2.5 py-1 text-xs" />
-              <button type="submit" class="bg-gray-900 text-white px-3 py-1 rounded-lg text-xs font-medium hover:bg-gray-800">
-                Post Review
-              </button>
-            </form>
           {% elif b.review %}
             <span class="text-xs text-gray-500">Reviewed: {{ '★' * b.review.rating }}</span>
           {% endif %}
         </div>
-      </div>
+        {% if b.review %}<p class="mt-2 text-xs text-gray-500">Reviewed: {{ '★' * b.review.rating }}</p>{% endif %}
+      </article>
     {% endfor %}
   </div>
 {% else %}
-  <div class="bg-white p-12 rounded-2xl border border-gray-200 text-center">
-    <p class="text-gray-600 mb-3">You have no bookings yet.</p>
-    <a href="/" class="text-[#666b2c] font-semibold text-sm hover:underline">Explore local stays</a>
+  <div class="rounded-2xl border border-gray-200 bg-white p-8 text-center sm:p-12">
+    <p class="mb-3 text-gray-600">You have no bookings yet.</p>
+    <a href="/" class="text-[#16705f] font-semibold text-sm hover:underline">Explore local stays</a>
   </div>
 {% endif %}
 {% endblock %}

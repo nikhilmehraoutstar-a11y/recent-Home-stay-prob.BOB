@@ -30,7 +30,12 @@ def admin_dashboard(
         .all()
     )
 
-    paid_bookings = [b for b in bookings if b.payment_status in ("paid", "mock_paid") and b.status != "cancelled" and b.status != "declined"]
+    paid_bookings = [
+        b for b in bookings
+        if b.payment_flow == "legacy_checkout"
+        and b.payment_status in ("paid", "mock_paid")
+        and b.status not in ("cancelled", "declined", "rejected")
+    ]
     gross_volume_cents = sum(b.total_cents for b in paid_bookings)
     platform_fee_cents = sum(b.service_fee_cents for b in paid_bookings)
     taxes_collected_cents = sum(b.tax_cents for b in paid_bookings)

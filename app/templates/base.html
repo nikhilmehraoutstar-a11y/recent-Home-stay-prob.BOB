@@ -3,15 +3,16 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>{% block title %}{{ settings.app_name }} — {{ settings.city_name }}{% endblock %}</title>
-  <meta name="description" content="{% block meta_description %}Book verified rooms, homes, and boutique hotels in {{ settings.city_name }} on {{ settings.app_name }}.{% endblock %}" />
+  <title>{% block title %}Stay — {{ selected_city if selected_city else 'All Cities' }}{% endblock %}</title>
+  <meta name="description" content="{% block meta_description %}{{ 'Book verified rooms, homes, and boutique hotels in ' ~ selected_city ~ '.' if selected_city else 'Discover verified rooms, homes, and boutique hotels across available cities.' }}{% endblock %}" />
   <link rel="canonical" href="{{ canonical_url }}" />
-  <meta property="og:site_name" content="{{ settings.app_name }}" />
-  <meta property="og:title" content="{% block og_title %}{{ settings.app_name }} — {{ settings.city_name }}{% endblock %}" />
-  <meta property="og:description" content="{% block og_description %}Book verified rooms, homes, and boutique hotels in {{ settings.city_name }}.{% endblock %}" />
+  <meta property="og:site_name" content="Stay" />
+  <meta property="og:title" content="{% block og_title %}Stay — {{ selected_city if selected_city else 'All Cities' }}{% endblock %}" />
+  <meta property="og:description" content="{% block og_description %}{{ 'Find a place to stay in ' ~ selected_city ~ '.' if selected_city else 'Find a place to stay across our available cities.' }}{% endblock %}" />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="{{ canonical_url }}" />
   <meta name="twitter:card" content="summary_large_image" />
+  <meta name="csrf-token" content="{{ csrf_token }}" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
@@ -21,54 +22,66 @@
       theme: {
         extend: {
           colors: {
-            olive: { DEFAULT: '#666b2c', dark: '#535822' },
-            sage: { DEFAULT: '#d4ddaa', soft: '#e2e8c4' },
-            ink: { DEFAULT: '#0b0c0a' }
+            olive: { DEFAULT: '#16705f', dark: '#125548' },
+            sage: { DEFAULT: '#d9eee5', soft: '#e9f5ef' },
+            ink: { DEFAULT: '#10211e' }
           }
         }
       }
     }
   </script>
   <link rel="stylesheet" href="/static/css/app.css" />
+  <script type="application/json" id="maps-runtime-config">{{ {
+    "googleEnabled": settings.maps_provider|lower == "google" and settings.maps_api_key and "placeholder" not in settings.maps_api_key|lower,
+    "apiKey": settings.maps_api_key if settings.maps_provider|lower == "google" and "placeholder" not in settings.maps_api_key|lower else "",
+    "center": settings.city_config.get("default_map_center", {"lat": 23.1815, "lng": 79.9864, "zoom": 12}) if selected_city == "Jabalpur" else {"lat": 20.5937, "lng": 78.9629, "zoom": 5}
+  }|tojson }}</script>
   {% block head %}{% endblock %}
 </head>
 <body class="min-h-screen flex flex-col">
-  <header id="site-header" class="sj-header {% block header_class %}bg-[#0b0c0a]/95 border-b border-white/10 backdrop-blur-md sticky top-0{% endblock %} text-white z-40">
+  <header id="site-header" class="sj-header {% block header_class %}bg-[#10211e]/95 border-b border-white/10 backdrop-blur-md sticky top-0{% endblock %} text-white z-40">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
-      <a href="/" class="sj-tappable flex items-center gap-2.5 px-1.5 py-1 rounded-lg group">
-        <span class="sj-display text-lg sm:text-xl tracking-tight text-white group-hover:text-[#d4ddaa] transition-colors">
-          {{ settings.app_name }}
-        </span>
-        <span class="sj-pill !bg-[#666b2c] !text-white !text-[11px] !py-0.5 !px-2.5">
-          {{ settings.city_name }}
-        </span>
-      </a>
+      <div class="flex items-center gap-2.5 px-1.5 py-1 rounded-lg">
+        <a href="/?city={{ selected_city|urlencode }}" class="sj-tappable sj-display text-lg sm:text-xl tracking-tight text-white hover:text-[#d9eee5] transition-colors">Stay</a>
+        <form method="get" action="/" class="inline-flex items-center">
+          <label for="header-city-select" class="sr-only">Choose a city</label>
+          <select id="header-city-select" name="city" aria-label="Choose a city"
+                  onchange="this.form.submit()"
+                  class="sj-pill !bg-[#16705f] !text-white !text-[11px] !py-1 !px-2.5 border-0 cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#d9eee5]">
+            <option value="" {% if not selected_city %}selected{% endif %}>All Cities</option>
+            {% for city_name in available_cities %}
+              <option value="{{ city_name }}" {% if selected_city == city_name %}selected{% endif %}>{{ city_name }}</option>
+            {% endfor %}
+          </select>
+        </form>
+      </div>
 
       <!-- Desktop Navigation -->
       <nav aria-label="Main navigation" class="hidden md:flex items-center gap-5 text-sm font-medium text-white/90">
-        <a href="/#explore-stays" class="sj-tappable px-2 py-1 rounded-md hover:text-[#d4ddaa] transition-colors">Explore</a>
+        <a href="/?city={{ selected_city|urlencode }}#explore-stays" class="sj-tappable px-2 py-1 rounded-md hover:text-[#d9eee5] transition-colors">Explore</a>
         {% if user %}
-          <a href="/bookings" class="sj-tappable px-2 py-1 rounded-md hover:text-[#d4ddaa] transition-colors">Trips</a>
-          <a href="/messages" class="sj-tappable px-2 py-1 rounded-md hover:text-[#d4ddaa] transition-colors flex items-center gap-1.5">
+          <a href="/bookings" class="sj-tappable px-2 py-1 rounded-md hover:text-[#d9eee5] transition-colors">Trips</a>
+          <a href="/messages" class="sj-tappable px-2 py-1 rounded-md hover:text-[#d9eee5] transition-colors flex items-center gap-1.5">
             Messages
             {% if unread_count > 0 %}
-              <span class="bg-[#d4ddaa] text-[#0b0c0a] text-xs font-bold px-1.5 py-0.5 rounded-full">{{ unread_count }}</span>
+              <span class="bg-[#d9eee5] text-[#10211e] text-xs font-bold px-1.5 py-0.5 rounded-full">{{ unread_count }}</span>
             {% endif %}
           </a>
           {% if user.role in ('host', 'admin') %}
-            <a href="/host" class="sj-tappable px-2 py-1 rounded-md hover:text-[#d4ddaa] transition-colors">Host Dashboard</a>
+            <a href="/host" class="sj-tappable px-2 py-1 rounded-md hover:text-[#d9eee5] transition-colors">Host Dashboard</a>
           {% endif %}
           {% if user.role == 'admin' %}
-            <a href="/admin" class="sj-tappable px-2 py-1 rounded-md text-[#d4ddaa] hover:text-white transition-colors font-semibold">Admin</a>
+            <a href="/admin" class="sj-tappable px-2 py-1 rounded-md text-[#d9eee5] hover:text-white transition-colors font-semibold">Admin</a>
           {% endif %}
           <a href="/account" class="sj-tappable px-3.5 py-1.5 rounded-full border border-white/25 hover:bg-white/10 text-white transition-colors">
             {{ user.full_name.split(' ')[0] }}
           </a>
           <form method="post" action="/logout" class="inline">
+            {% include "partials/csrf_field.html" %}
             <button type="submit" class="sj-tappable px-2 py-1 rounded-md text-white/75 hover:text-white transition-colors">Log out</button>
           </form>
         {% else %}
-          <a href="/login" class="sj-tappable px-2 py-1 rounded-md hover:text-[#d4ddaa] transition-colors">Log in</a>
+          <a href="/login" class="sj-tappable px-2 py-1 rounded-md hover:text-[#d9eee5] transition-colors">Log in</a>
           <a href="/register" class="btn-olive px-4 py-2 rounded-lg text-sm font-semibold">Sign up</a>
         {% endif %}
       </nav>
@@ -87,29 +100,30 @@
     </div>
 
     <!-- Animated Mobile Navigation Drawer -->
-    <div id="mobile-menu-drawer" aria-hidden="true" class="sj-mobile-drawer md:hidden bg-[#0b0c0a]/95 backdrop-blur-md border-t border-white/10 px-4">
+    <div id="mobile-menu-drawer" aria-hidden="true" class="sj-mobile-drawer md:hidden bg-[#10211e]/95 backdrop-blur-md border-t border-white/10 px-4">
       <nav aria-label="Mobile navigation" class="flex flex-col gap-2 py-4 text-sm font-medium text-white/90">
-        <a href="/#explore-stays" class="sj-tappable py-2 px-2 rounded-lg hover:bg-white/10 hover:text-[#d4ddaa]">Explore Stays</a>
+        <a href="/?city={{ selected_city|urlencode }}#explore-stays" class="sj-tappable py-2 px-2 rounded-lg hover:bg-white/10 hover:text-[#d9eee5]">Explore Stays</a>
         {% if user %}
-          <a href="/bookings" class="sj-tappable py-2 px-2 rounded-lg hover:bg-white/10 hover:text-[#d4ddaa]">Trips</a>
-          <a href="/messages" class="sj-tappable py-2 px-2 rounded-lg hover:bg-white/10 hover:text-[#d4ddaa] flex items-center justify-between">
+          <a href="/bookings" class="sj-tappable py-2 px-2 rounded-lg hover:bg-white/10 hover:text-[#d9eee5]">Trips</a>
+          <a href="/messages" class="sj-tappable py-2 px-2 rounded-lg hover:bg-white/10 hover:text-[#d9eee5] flex items-center justify-between">
             <span>Messages</span>
             {% if unread_count > 0 %}
-              <span class="bg-[#d4ddaa] text-[#0b0c0a] text-xs font-bold px-2 py-0.5 rounded-full">{{ unread_count }}</span>
+              <span class="bg-[#d9eee5] text-[#10211e] text-xs font-bold px-2 py-0.5 rounded-full">{{ unread_count }}</span>
             {% endif %}
           </a>
           {% if user.role in ('host', 'admin') %}
-            <a href="/host" class="sj-tappable py-2 px-2 rounded-lg hover:bg-white/10 hover:text-[#d4ddaa]">Host Dashboard</a>
+            <a href="/host" class="sj-tappable py-2 px-2 rounded-lg hover:bg-white/10 hover:text-[#d9eee5]">Host Dashboard</a>
           {% endif %}
           {% if user.role == 'admin' %}
-            <a href="/admin" class="sj-tappable py-2 px-2 rounded-lg hover:bg-white/10 text-[#d4ddaa]">Admin</a>
+            <a href="/admin" class="sj-tappable py-2 px-2 rounded-lg hover:bg-white/10 text-[#d9eee5]">Admin</a>
           {% endif %}
-          <a href="/account" class="sj-tappable py-2 px-2 rounded-lg hover:bg-white/10 hover:text-[#d4ddaa]">Account ({{ user.full_name.split(' ')[0] }})</a>
+          <a href="/account" class="sj-tappable py-2 px-2 rounded-lg hover:bg-white/10 hover:text-[#d9eee5]">Account ({{ user.full_name.split(' ')[0] }})</a>
           <form method="post" action="/logout" class="pt-2 border-t border-white/10">
+            {% include "partials/csrf_field.html" %}
             <button type="submit" class="sj-tappable w-full text-left py-2 px-2 rounded-lg text-white/75 hover:bg-white/10 hover:text-white">Log out</button>
           </form>
         {% else %}
-          <a href="/login" class="sj-tappable py-2 px-2 rounded-lg hover:bg-white/10 hover:text-[#d4ddaa]">Log in</a>
+          <a href="/login" class="sj-tappable py-2 px-2 rounded-lg hover:bg-white/10 hover:text-[#d9eee5]">Log in</a>
           <a href="/register" class="btn-olive text-center py-2.5 rounded-lg font-semibold mt-1">Sign up</a>
         {% endif %}
       </nav>
@@ -122,14 +136,23 @@
     {% block content %}{% endblock %}
   </main>
 
-  <footer class="bg-[#0b0c0a] text-white/80 border-t border-white/10 mt-12">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 text-xs flex flex-col sm:flex-row justify-between gap-4">
+  <footer class="bg-[#10211e] text-white/80 border-t border-white/10 mt-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 text-xs grid grid-cols-1 md:grid-cols-[1fr_auto_1.2fr] gap-6 items-start">
       <div>
-        <span class="sj-display text-sm text-white">{{ settings.app_name }}</span>
-        <span class="ml-2 text-[#d4ddaa]">· {{ settings.city_name }}, {{ settings.city_config.get('region_or_state', '') }} ({{ settings.currency }})</span>
+        <span class="sj-display text-sm text-white">Stay</span>
+        <span class="ml-2 text-[#d9eee5]">· {{ selected_city if selected_city else 'All Cities' }} ({{ settings.currency }})</span>
+      </div>
+      <div class="flex flex-col gap-2 text-white/85">
+        <span class="text-[10px] uppercase tracking-[0.18em] font-bold text-[#d9eee5]">Developer Contact</span>
+        <a href="https://wa.me/919407238159" target="_blank" rel="noopener noreferrer" class="hover:text-white transition-colors">WhatsApp · 9407238159</a>
+        <a href="mailto:nikhilmehra.outstar@gmail.com" class="hover:text-white transition-colors">nikhilmehra.outstar@gmail.com</a>
       </div>
       <div class="max-w-xl text-white/60 leading-relaxed">
+        {% if selected_city == 'Jabalpur' %}
         {{ settings.regulations.get('compliance_notice', '') }}
+        {% else %}
+        Local lodging rules, permits, and taxes vary by city. Hosts must verify the requirements that apply to each property.
+        {% endif %}
       </div>
     </div>
   </footer>
@@ -137,20 +160,20 @@
   <!-- Reusable Animated Quick-View / Photo Lightbox Popup Modal -->
   <div id="sj-modal" class="sj-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="sj-modal-title" aria-hidden="true">
     <div class="sj-modal-panel overflow-hidden">
-      <div class="relative aspect-[16/10] bg-[#161b12]">
+      <div class="relative aspect-[16/10] bg-[#18372f]">
         <img id="sj-modal-img" src="" alt="" class="w-full h-full object-cover" />
         <button id="sj-modal-close"
                 type="button"
                 aria-label="Close popup"
-                class="sj-tappable absolute top-3 right-3 w-9 h-9 rounded-full bg-[#0b0c0a]/85 text-white flex items-center justify-center hover:bg-[#0b0c0a]">
+                class="sj-tappable absolute top-3 right-3 w-9 h-9 rounded-full bg-[#10211e]/85 text-white flex items-center justify-center hover:bg-[#10211e]">
           ✕
         </button>
-        <span id="sj-modal-badge" class="sj-pill absolute bottom-3 left-3">Jabalpur</span>
+        <span id="sj-modal-badge" class="sj-pill absolute bottom-3 left-3">All Cities</span>
       </div>
       <div class="p-6">
         <div class="flex flex-wrap items-baseline justify-between gap-2">
-          <h3 id="sj-modal-title" class="sj-display text-xl sm:text-2xl text-[#0b0c0a]">Stay Preview</h3>
-          <span id="sj-modal-price" class="text-base font-bold text-[#666b2c]"></span>
+          <h3 id="sj-modal-title" class="sj-display text-xl sm:text-2xl text-[#10211e]">Stay Preview</h3>
+          <span id="sj-modal-price" class="text-base font-bold text-[#16705f]"></span>
         </div>
         <p id="sj-modal-desc" class="mt-3 text-sm text-[#3c4034] leading-relaxed"></p>
         <div class="mt-6 flex flex-wrap gap-3">
@@ -158,7 +181,7 @@
             View &amp; Book Stay
           </a>
           <button type="button" onclick="document.getElementById('sj-modal-close').click()"
-                  class="sj-tappable px-5 py-2.5 rounded-lg border border-[#dce0cf] text-sm font-medium text-[#0b0c0a] hover:bg-[#f6f6ef]">
+                  class="sj-tappable px-5 py-2.5 rounded-lg border border-[#d3e2db] text-sm font-medium text-[#10211e] hover:bg-[#f4f7f2]">
             Close
           </button>
         </div>
@@ -166,6 +189,6 @@
     </div>
   </div>
 
-  <script src="/static/js/app.js"></script>
+  <script src="/static/js/app.js?v=maps-recovery-3"></script>
 </body>
 </html>

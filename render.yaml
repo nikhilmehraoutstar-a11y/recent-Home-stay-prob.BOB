@@ -17,8 +17,7 @@ services:
         value: "false"
       - key: SECRET_KEY
         generateValue: true
-      # DATABASE_URL is intentionally configured directly in the Render Dashboard
-      # so the web service can use the external Neon PostgreSQL database.
+      # DATABASE_URL is managed in the Render Dashboard and points to Neon PostgreSQL.
       - key: CITY_CONFIG_PATH
         value: config/city_config.json
       - key: BASE_URL
@@ -28,4 +27,16 @@ services:
       - key: STRIPE_PUBLISHABLE_KEY
         sync: false
       - key: STRIPE_WEBHOOK_SECRET
+        sync: false
+      - key: CLOUDINARY_CLOUD_NAME
+        sync: false
+      - key: CLOUDINARY_API_KEY
+        sync: false
+      - key: CLOUDINARY_API_SECRET
+        sync: false
+      - key: CLOUDINARY_FOLDER
+        value: stay/listing-photos
+      - key: MAPS_PROVIDER
+        value: google
+      - key: MAPS_API_KEY
         sync: false

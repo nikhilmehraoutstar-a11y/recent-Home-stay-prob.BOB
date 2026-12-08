@@ -177,6 +177,7 @@ def seed_initial_data(db: Session) -> None:
         total_cents=breakdown.total_cents,
         host_payout_cents=breakdown.host_payout_cents,
         currency=breakdown.currency,
+        payment_flow="legacy_checkout",
         status="completed",
         payment_status="mock_paid",
     )

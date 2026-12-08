@@ -30,25 +30,28 @@
         <strong>Test Payment Mode:</strong> Stripe API keys in <code>.env</code> are placeholders. Click below to simulate a successful payment.
       </div>
       <form method="post" action="/bookings/{{ booking.id }}/mock-pay">
+        {% include "partials/csrf_field.html" %}
         <button type="submit" class="w-full btn-olive py-3 rounded-xl font-semibold">
           Simulate Payment ({{ format_money(booking.total_cents) }})
         </button>
       </form>
     {% else %}
       <form method="post" action="/bookings/{{ booking.id }}/retry-stripe">
+        {% include "partials/csrf_field.html" %}
         <button type="submit" class="w-full btn-olive py-3 rounded-xl font-semibold">
           Pay with Stripe ({{ format_money(booking.total_cents) }})
         </button>
       </form>
     {% endif %}
     <form method="post" action="/bookings/{{ booking.id }}/cancel" class="mt-3">
+      {% include "partials/csrf_field.html" %}
       <button type="submit" class="w-full border border-gray-300 text-gray-700 py-2.5 rounded-xl text-sm font-medium hover:bg-gray-50">
         Cancel Reservation
       </button>
     </form>
   {% else %}
     <p class="text-sm font-medium text-emerald-700">Status: {{ booking.status.replace('_', ' ').title() }}</p>
-    <a href="/bookings" class="inline-block mt-4 text-[#666b2c] font-semibold text-sm hover:underline">Go to My Trips →</a>
+    <a href="/bookings" class="inline-block mt-4 text-[#16705f] font-semibold text-sm hover:underline">Go to My Trips →</a>
   {% endif %}
 </div>
 {% endblock %}

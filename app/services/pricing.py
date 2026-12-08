@@ -22,6 +22,7 @@ def calculate_booking_price(
     price_per_night_cents: int,
     cleaning_fee_cents: int,
     nights: int,
+    payment_flow: str = "legacy_checkout",
 ) -> PriceBreakdown:
     if nights <= 0:
         raise ValueError("Nights must be at least 1.")
@@ -34,7 +35,9 @@ def calculate_booking_price(
     tax_cleaning = bool(tax_rules.get("apply_tax_to_cleaning_fee", True))
 
     subtotal_cents = price_per_night_cents * nights
-    service_fee_cents = round(subtotal_cents * service_rate)
+    # Direct host payment has no platform collection, so do not add a platform
+    # service fee to the amount guests pay at the property.
+    service_fee_cents = 0 if payment_flow == "host_direct" else round(subtotal_cents * service_rate)
 
     taxable_base = subtotal_cents + (cleaning_fee_cents if tax_cleaning else 0)
     combined_tax_rate = occupancy_tax_rate + vat_rate
@@ -42,7 +45,11 @@ def calculate_booking_price(
 
     total_cents = subtotal_cents + cleaning_fee_cents + service_fee_cents + tax_cents
     host_gross = subtotal_cents + cleaning_fee_cents
-    host_payout_cents = max(0, host_gross - round(host_gross * host_commission_rate))
+    host_payout_cents = (
+        total_cents
+        if payment_flow == "host_direct"
+        else max(0, host_gross - round(host_gross * host_commission_rate))
+    )
 
     return PriceBreakdown(
         nights=nights,

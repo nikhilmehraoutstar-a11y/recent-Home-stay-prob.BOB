@@ -4,21 +4,21 @@
 
 {% block full_bleed_top %}
 <!-- 1. Full-Bleed Hero Section (Matched to Video Entrance & Layout) -->
-<section class="sj-hero" aria-label="StayJabalpur Hero">
-  <img src="/static/images/jabalpur/narmada-valley.jpg"
-       alt="Golden sunrise over the Narmada river and stays in Jabalpur"
+<section class="sj-hero" aria-label="Stay hero">
+  <img src="{% if selected_city == "Jabalpur" %}/static/images/jabalpur/narmada-valley.jpg{% elif listings %}{{ listings[0].primary_photo_url }}{% else %}/static/images/stay-placeholder.svg{% endif %}"
+       alt="{% if selected_city == "Jabalpur" %}Golden sunrise over the Narmada river in Jabalpur{% else %}A welcoming place to find your next stay{% endif %}"
        class="sj-hero-bg" />
   <div class="sj-hero-scrim" aria-hidden="true"></div>
 
   <div class="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 text-center text-white pt-16 pb-10">
     <h1 class="sj-hero-enter sj-display-italic text-4xl sm:text-6xl md:text-7xl lg:text-[4.8rem] text-white drop-shadow-md"
         style="animation-delay: 140ms;">
-      STAY IN {{ settings.city_name|upper }}
+      {% if selected_city %}STAY IN {{ selected_city|upper }}{% else %}STAY, YOUR WAY{% endif %}
     </h1>
 
     <p class="sj-hero-enter mt-4 text-sm sm:text-base md:text-lg text-white/90 max-w-xl mx-auto font-normal leading-relaxed"
        style="animation-delay: 280ms;">
-      {{ t.tagline }} — from Bhedaghat marble vistas to Civil Lines lofts and Wright Town boutique hotels.
+      {% if selected_city == "Jabalpur" %}{{ t.tagline }} — from Bhedaghat marble vistas to Civil Lines lofts and Wright Town boutique hotels.{% else %}{{ t.tagline }}. Discover welcoming places to stay across the cities we serve.{% endif %}
     </p>
 
     <div class="sj-hero-enter mt-7 flex flex-wrap items-center justify-center gap-3"
@@ -27,37 +27,41 @@
          class="btn-olive-glass px-7 py-3 rounded-[10px] text-sm font-semibold tracking-wide">
         Start Your Stay
       </a>
+      {% if selected_city == "Jabalpur" %}
       <button type="button"
               data-open-modal
               data-modal-title="Explore Jabalpur Heritage &amp; Stays"
               data-modal-badge="Jabalpur Guide"
               data-modal-img="/static/images/jabalpur/hero-bhedaghat.jpg"
-              data-modal-price="From ₹1,899 / night"
-              data-modal-desc="Stay near Jabalpur's iconic Marble Rocks at Bhedaghat, Dhuandhar Falls, Madan Mahal Fort, Balancing Rock, and serene Gwarighat riverfront."
+              data-modal-price="Explore available stays"
+              data-modal-desc="Discover Bhedaghat, Dhuandhar Falls, Madan Mahal Fort, Balancing Rock, and Gwarighat riverfront."
               data-modal-href="#explore-stays"
               data-modal-cta="Browse Available Stays"
               class="sj-tappable px-6 py-3 rounded-[10px] bg-white/12 hover:bg-white/22 border border-white/30 text-white text-sm font-semibold backdrop-blur-sm">
         City Highlights
       </button>
+      {% else %}
+      <a href="#explore-stays" class="sj-tappable px-6 py-3 rounded-[10px] bg-white/12 hover:bg-white/22 border border-white/30 text-white text-sm font-semibold backdrop-blur-sm">Explore Stays</a>
+      {% endif %}
     </div>
   </div>
 </section>
 
-<!-- 2. Pale Sage-Olive Editorial Showcase Section (#d4ddaa) -->
-<section class="sj-editorial py-16 sm:py-24" aria-label="Curated Jabalpur Places and Stays">
+<!-- 2. Mint and emerald editorial showcase -->
+<section class="sj-editorial py-16 sm:py-24" aria-label="Curated local places and stays">
   <!-- Botanical Foliage Left Accent -->
   <svg class="sj-foliage-left" viewBox="0 0 240 820" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-    <path d="M5 35 C105 78 145 162 72 258 C18 188 -12 108 5 35 Z" fill="#53682a"/>
-    <path d="M-12 195 C92 225 170 310 115 418 C32 372 -22 288 -12 195 Z" fill="#3a4c1b"/>
-    <path d="M18 398 C124 425 175 516 112 622 C38 576 -8 492 18 398 Z" fill="#667b34"/>
-    <path d="M-18 585 C82 608 145 688 92 785 C22 745 -24 662 -18 585 Z" fill="#2e3d16"/>
+    <path d="M5 35 C105 78 145 162 72 258 C18 188 -12 108 5 35 Z" fill="#16705f"/>
+    <path d="M-12 195 C92 225 170 310 115 418 C32 372 -22 288 -12 195 Z" fill="#125548"/>
+    <path d="M18 398 C124 425 175 516 112 622 C38 576 -8 492 18 398 Z" fill="#26866f"/>
+    <path d="M-18 585 C82 608 145 688 92 785 C22 745 -24 662 -18 585 Z" fill="#0f4237"/>
   </svg>
   <!-- Botanical Foliage Right Accent -->
   <svg class="sj-foliage-right" viewBox="0 0 240 820" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-    <path d="M5 35 C105 78 145 162 72 258 C18 188 -12 108 5 35 Z" fill="#53682a"/>
-    <path d="M-12 195 C92 225 170 310 115 418 C32 372 -22 288 -12 195 Z" fill="#3a4c1b"/>
-    <path d="M18 398 C124 425 175 516 112 622 C38 576 -8 492 18 398 Z" fill="#667b34"/>
-    <path d="M-18 585 C82 608 145 688 92 785 C22 745 -24 662 -18 585 Z" fill="#2e3d16"/>
+    <path d="M5 35 C105 78 145 162 72 258 C18 188 -12 108 5 35 Z" fill="#16705f"/>
+    <path d="M-12 195 C92 225 170 310 115 418 C32 372 -22 288 -12 195 Z" fill="#125548"/>
+    <path d="M18 398 C124 425 175 516 112 622 C38 576 -8 492 18 398 Z" fill="#26866f"/>
+    <path d="M-18 585 C82 608 145 688 92 785 C22 745 -24 662 -18 585 Z" fill="#0f4237"/>
   </svg>
 
   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -105,44 +109,46 @@
         "img": "/static/images/jabalpur/gwarighat-evening.jpg"
       }
     ] %}
+    {% set curated_places = curated_places if selected_city == "Jabalpur" or (not selected_city and available_cities|length == 1 and available_cities[0] == "Jabalpur") else [] %}
 
     <div class="sj-showcase-grid">
       <!-- Top Row: 4 Cards (Live stays first, then Jabalpur landmarks) -->
       {% for idx in range(4) %}
         {% if idx < listings|length %}
           {% set item = listings[idx] %}
+          {% set public_fields = public_listing_fields.get(item.id, {}) %}
           <div class="sj-portrait-card sj-showcase-card-top group"
                data-scroll-reveal
                data-reveal-delay="{{ idx * 85 }}">
-            <a href="/listings/{{ item.id }}?check_in={{ check_in }}&check_out={{ check_out }}&guests={{ guests }}"
+            <a href="/listings/{{ item.id }}?check_in={{ check_in }}&check_out={{ check_out }}&guests={{ guests }}&amp;city={{ selected_city|urlencode }}"
                class="block w-full h-full">
-              <img src="{{ item.primary_photo_url }}" alt="{{ item.title }}" loading="lazy" />
+              <img src="{{ item.primary_photo_url }}" alt="{{ public_fields.get('title', item.title) }}" loading="lazy" />
               <div class="sj-card-scrim"></div>
               <div class="absolute bottom-5 left-3 right-3 text-center text-white">
-                <h3 class="font-bold text-base leading-snug line-clamp-1">{{ item.title }}</h3>
+                <h3 class="font-bold text-base leading-snug line-clamp-1">{{ public_fields.get('title', item.title) }}</h3>
                 <div class="mt-2 flex justify-center">
                   <span class="sj-pill">
                     <span>📍</span>
-                    <span>{{ item.neighborhood or item.city }} · {{ format_money(item.price_per_night_cents) }}</span>
+                    <span>{{ public_fields.get('area', item.neighborhood or item.city) }} · {{ format_money(item.price_per_night_cents) }}</span>
                   </span>
                 </div>
               </div>
             </a>
             <button type="button"
                     data-open-modal
-                    data-modal-title="{{ item.title }}"
-                    data-modal-badge="{{ item.neighborhood or item.city }}"
+                    data-modal-title="{{ public_fields.get('title', item.title) }}"
+                    data-modal-badge="{{ public_fields.get('area', item.neighborhood or item.city) }}"
                     data-modal-img="{{ item.primary_photo_url }}"
                     data-modal-price="{{ format_money(item.price_per_night_cents) }} / {{ t.per_night }}"
-                    data-modal-desc="{{ item.description }}"
-                    data-modal-href="/listings/{{ item.id }}?check_in={{ check_in }}&check_out={{ check_out }}&guests={{ guests }}"
+                    data-modal-desc="{{ public_fields.get('description', item.description) }}"
+                    data-modal-href="/listings/{{ item.id }}?check_in={{ check_in }}&check_out={{ check_out }}&guests={{ guests }}&amp;city={{ selected_city|urlencode }}"
                     data-modal-cta="View &amp; Book Stay"
-                    aria-label="Quick preview {{ item.title }}"
-                    class="sj-tappable absolute top-3 right-3 sj-pill !bg-[#0b0c0a]/80 hover:!bg-[#666b2c] opacity-90 sm:opacity-0 sm:group-hover:opacity-100 focus:opacity-100 transition-opacity">
+                    aria-label="Quick preview {{ public_fields.get('title', item.title) }}"
+                    class="sj-tappable absolute top-3 right-3 sj-pill !bg-[#10211e]/80 hover:!bg-[#16705f] opacity-90 sm:opacity-0 sm:group-hover:opacity-100 focus:opacity-100 transition-opacity">
               Quick View
             </button>
           </div>
-        {% else %}
+        {% elif idx < curated_places|length %}
           {% set card = curated_places[idx] %}
           <div class="sj-portrait-card sj-showcase-card-top group"
                data-scroll-reveal
@@ -170,7 +176,7 @@
                     data-modal-href="{{ card.href }}"
                     data-modal-cta="Find Stays Nearby"
                     aria-label="Quick preview {{ card.title }}"
-                    class="sj-tappable absolute top-3 right-3 sj-pill !bg-[#0b0c0a]/80 hover:!bg-[#666b2c] opacity-90 sm:opacity-0 sm:group-hover:opacity-100 focus:opacity-100 transition-opacity">
+                    class="sj-tappable absolute top-3 right-3 sj-pill !bg-[#10211e]/80 hover:!bg-[#16705f] opacity-90 sm:opacity-0 sm:group-hover:opacity-100 focus:opacity-100 transition-opacity">
               Quick View
             </button>
           </div>
@@ -179,17 +185,17 @@
 
       <!-- Lower-Left Display Heading & Tagline -->
       <div class="sj-editorial-copy" data-scroll-reveal data-reveal-delay="120">
-        <h2 class="sj-display text-4xl sm:text-5xl xl:text-[3.1rem] text-[#0b0c0a]">
+        <h2 class="sj-display text-4xl sm:text-5xl xl:text-[3.1rem] text-[#10211e]">
           SELECT<br class="hidden sm:inline" /> YOUR STAY
         </h2>
         <p class="mt-3 text-xs sm:text-sm font-semibold uppercase tracking-[0.14em] text-[#262b1b] max-w-md leading-relaxed">
-          IT FEELS GOOD TO STAY IN THE HEART OF {{ settings.city_name|upper }}
+          {% if selected_city %}IT FEELS GOOD TO STAY IN THE HEART OF {{ selected_city|upper }}{% else %}GOOD PLACES TO STAY, ACROSS CITIES{% endif %}
         </p>
         <div class="mt-5 flex flex-wrap gap-3">
           <a href="#explore-stays" class="btn-olive px-6 py-2.5 rounded-[10px] text-xs sm:text-sm font-bold uppercase tracking-wider">
             Search Rooms
           </a>
-          <a href="/host/listings/new" class="sj-tappable px-5 py-2.5 rounded-[10px] border border-[#0b0c0a]/30 text-[#0b0c0a] text-xs sm:text-sm font-semibold hover:bg-[#0b0c0a]/10">
+          <a href="/host/listings/new" class="sj-tappable px-5 py-2.5 rounded-[10px] border border-[#10211e]/30 text-[#10211e] text-xs sm:text-sm font-semibold hover:bg-[#10211e]/10">
             Become a Host
           </a>
         </div>
@@ -201,38 +207,39 @@
         {% set pos_class = 'sj-showcase-card-bottom-1' if offset == 0 else 'sj-showcase-card-bottom-2' %}
         {% if idx < listings|length %}
           {% set item = listings[idx] %}
+          {% set public_fields = public_listing_fields.get(item.id, {}) %}
           <div class="sj-portrait-card {{ pos_class }} group"
                data-scroll-reveal
                data-reveal-delay="{{ (offset + 4) * 85 }}">
-            <a href="/listings/{{ item.id }}?check_in={{ check_in }}&check_out={{ check_out }}&guests={{ guests }}"
+            <a href="/listings/{{ item.id }}?check_in={{ check_in }}&check_out={{ check_out }}&guests={{ guests }}&amp;city={{ selected_city|urlencode }}"
                class="block w-full h-full">
-              <img src="{{ item.primary_photo_url }}" alt="{{ item.title }}" loading="lazy" />
+              <img src="{{ item.primary_photo_url }}" alt="{{ public_fields.get('title', item.title) }}" loading="lazy" />
               <div class="sj-card-scrim"></div>
               <div class="absolute bottom-5 left-3 right-3 text-center text-white">
-                <h3 class="font-bold text-base leading-snug line-clamp-1">{{ item.title }}</h3>
+                <h3 class="font-bold text-base leading-snug line-clamp-1">{{ public_fields.get('title', item.title) }}</h3>
                 <div class="mt-2 flex justify-center">
                   <span class="sj-pill">
                     <span>📍</span>
-                    <span>{{ item.neighborhood or item.city }} · {{ format_money(item.price_per_night_cents) }}</span>
+                    <span>{{ public_fields.get('area', item.neighborhood or item.city) }} · {{ format_money(item.price_per_night_cents) }}</span>
                   </span>
                 </div>
               </div>
             </a>
             <button type="button"
                     data-open-modal
-                    data-modal-title="{{ item.title }}"
-                    data-modal-badge="{{ item.neighborhood or item.city }}"
+                    data-modal-title="{{ public_fields.get('title', item.title) }}"
+                    data-modal-badge="{{ public_fields.get('area', item.neighborhood or item.city) }}"
                     data-modal-img="{{ item.primary_photo_url }}"
                     data-modal-price="{{ format_money(item.price_per_night_cents) }} / {{ t.per_night }}"
-                    data-modal-desc="{{ item.description }}"
-                    data-modal-href="/listings/{{ item.id }}?check_in={{ check_in }}&check_out={{ check_out }}&guests={{ guests }}"
+                    data-modal-desc="{{ public_fields.get('description', item.description) }}"
+                    data-modal-href="/listings/{{ item.id }}?check_in={{ check_in }}&check_out={{ check_out }}&guests={{ guests }}&amp;city={{ selected_city|urlencode }}"
                     data-modal-cta="View &amp; Book Stay"
-                    aria-label="Quick preview {{ item.title }}"
-                    class="sj-tappable absolute top-3 right-3 sj-pill !bg-[#0b0c0a]/80 hover:!bg-[#666b2c] opacity-90 sm:opacity-0 sm:group-hover:opacity-100 focus:opacity-100 transition-opacity">
+                    aria-label="Quick preview {{ public_fields.get('title', item.title) }}"
+                    class="sj-tappable absolute top-3 right-3 sj-pill !bg-[#10211e]/80 hover:!bg-[#16705f] opacity-90 sm:opacity-0 sm:group-hover:opacity-100 focus:opacity-100 transition-opacity">
               Quick View
             </button>
           </div>
-        {% else %}
+        {% elif idx < curated_places|length %}
           {% set card = curated_places[idx] %}
           <div class="sj-portrait-card {{ pos_class }} group"
                data-scroll-reveal
@@ -260,7 +267,7 @@
                     data-modal-href="{{ card.href }}"
                     data-modal-cta="Find Stays Nearby"
                     aria-label="Quick preview {{ card.title }}"
-                    class="sj-tappable absolute top-3 right-3 sj-pill !bg-[#0b0c0a]/80 hover:!bg-[#666b2c] opacity-90 sm:opacity-0 sm:group-hover:opacity-100 focus:opacity-100 transition-opacity">
+                    class="sj-tappable absolute top-3 right-3 sj-pill !bg-[#10211e]/80 hover:!bg-[#16705f] opacity-90 sm:opacity-0 sm:group-hover:opacity-100 focus:opacity-100 transition-opacity">
               Quick View
             </button>
           </div>
@@ -277,39 +284,40 @@
   <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-6" data-scroll-reveal>
     <div>
       <span class="sj-pill mb-2">Live Availability</span>
-      <h2 class="sj-display text-2xl sm:text-3xl text-[#0b0c0a]">
-        {{ t.tagline }} in {{ settings.city_name }}
+      <h2 class="sj-display text-2xl sm:text-3xl text-[#10211e]">
+        {% if selected_city %}{{ t.tagline }} in {{ selected_city }}{% else %}{{ t.tagline }} across all available cities{% endif %}
       </h2>
     </div>
-    <p class="text-sm text-[#4a4e42]">Verified local stays, private rooms, and boutique hotel rooms.</p>
+    <p class="text-sm text-[#52665f]">Verified local stays, private rooms, and boutique hotel rooms.</p>
   </div>
 
   <form method="get" action="/#explore-stays"
         data-scroll-reveal
         data-reveal-delay="60"
-        class="bg-white p-4 sm:p-5 rounded-2xl shadow-sm border border-[#dce0cf] grid grid-cols-1 md:grid-cols-6 gap-3 items-end mb-8">
+        class="bg-white p-4 sm:p-5 rounded-2xl shadow-sm border border-[#d3e2db] grid grid-cols-1 md:grid-cols-6 gap-3 items-end mb-8">
+    <input type="hidden" name="city" value="{{ selected_city }}" />
     <div class="md:col-span-2">
-      <label for="search-q" class="block text-xs font-semibold uppercase tracking-wide text-[#4a4e42] mb-1">Location</label>
+      <label for="search-q" class="block text-xs font-semibold uppercase tracking-wide text-[#52665f] mb-1">Location</label>
       <input id="search-q" type="text" name="q" value="{{ q }}" placeholder="{{ t.search_placeholder }}"
-             class="w-full border border-[#dce0cf] rounded-xl px-3.5 py-2.5 text-sm bg-[#fafaf6]" />
+             class="w-full border border-[#d3e2db] rounded-xl px-3.5 py-2.5 text-sm bg-[#f9fbf9]" />
     </div>
     <div>
-      <label for="search-ci" class="block text-xs font-semibold uppercase tracking-wide text-[#4a4e42] mb-1">{{ t.check_in }}</label>
+      <label for="search-ci" class="block text-xs font-semibold uppercase tracking-wide text-[#52665f] mb-1">{{ t.check_in }}</label>
       <input id="search-ci" type="date" name="check_in" value="{{ check_in }}"
-             class="w-full border border-[#dce0cf] rounded-xl px-3 py-2.5 text-sm bg-[#fafaf6]" />
+             class="w-full border border-[#d3e2db] rounded-xl px-3 py-2.5 text-sm bg-[#f9fbf9]" />
     </div>
     <div>
-      <label for="search-co" class="block text-xs font-semibold uppercase tracking-wide text-[#4a4e42] mb-1">{{ t.check_out }}</label>
+      <label for="search-co" class="block text-xs font-semibold uppercase tracking-wide text-[#52665f] mb-1">{{ t.check_out }}</label>
       <input id="search-co" type="date" name="check_out" value="{{ check_out }}"
-             class="w-full border border-[#dce0cf] rounded-xl px-3 py-2.5 text-sm bg-[#fafaf6]" />
+             class="w-full border border-[#d3e2db] rounded-xl px-3 py-2.5 text-sm bg-[#f9fbf9]" />
     </div>
     <div>
-      <label for="search-guests" class="block text-xs font-semibold uppercase tracking-wide text-[#4a4e42] mb-1">{{ t.guests }}</label>
+      <label for="search-guests" class="block text-xs font-semibold uppercase tracking-wide text-[#52665f] mb-1">{{ t.guests }}</label>
       <input id="search-guests" type="number" name="guests" min="1" max="20" value="{{ guests }}"
-             class="w-full border border-[#dce0cf] rounded-xl px-3 py-2.5 text-sm bg-[#fafaf6]" />
+             class="w-full border border-[#d3e2db] rounded-xl px-3 py-2.5 text-sm bg-[#f9fbf9]" />
     </div>
     <div class="flex gap-2">
-      <select name="property_type" aria-label="Property type" class="w-full border border-[#dce0cf] rounded-xl px-2.5 py-2.5 text-sm bg-[#fafaf6]">
+      <select name="property_type" aria-label="Property type" class="w-full border border-[#d3e2db] rounded-xl px-2.5 py-2.5 text-sm bg-[#f9fbf9]">
         <option value="">All types</option>
         <option value="entire_place" {% if property_type == 'entire_place' %}selected{% endif %}>Entire place</option>
         <option value="private_room" {% if property_type == 'private_room' %}selected{% endif %}>Private room</option>
@@ -326,68 +334,83 @@
     <div class="mb-6 p-3.5 bg-amber-50 border border-amber-200 text-amber-900 text-sm rounded-xl">{{ date_error }}</div>
   {% endif %}
 
+  <div class="flex items-center justify-between gap-4 mb-4">
+    <p class="text-sm text-[#52665f]">Choose how you want to explore these stays.</p>
+    <div class="inline-flex rounded-xl border border-[#d3e2db] bg-white p-1" role="group" aria-label="Search results view">
+      <button type="button" data-search-view="list" aria-pressed="true" class="px-4 py-2 rounded-lg text-sm font-semibold bg-[#16705f] text-white">List</button>
+      <button type="button" data-search-view="map" aria-pressed="false" class="px-4 py-2 rounded-lg text-sm font-semibold text-[#10211e]">Map</button>
+    </div>
+  </div>
+
+  <div id="search-map-view" class="hidden mb-8">
+    <div id="search-results-map" class="sj-map sj-map--results" role="application" aria-label="Map of available properties"></div>
+    <p id="search-map-status" class="mt-2 text-xs text-[#61756e]" aria-live="polite">Public map pins show approximate neighbourhood locations.</p>
+  </div>
+  <script type="application/json" id="search-map-listings">{{ public_map_listings|default([])|tojson }}</script>
+
   {% if listings %}
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+    <div id="search-list-view" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
       {% for listing in listings %}
-        <div class="bg-white rounded-2xl border border-[#dce0cf] overflow-hidden card-hover flex flex-col"
+        {% set public_fields = public_listing_fields.get(listing.id, {}) %}
+        <div class="bg-white rounded-2xl border border-[#d3e2db] overflow-hidden card-hover flex flex-col"
              data-scroll-reveal
              data-reveal-delay="{{ (loop.index0 % 3) * 75 }}">
-          <div class="aspect-[4/3] bg-[#1f2419] relative overflow-hidden">
-            <a href="/listings/{{ listing.id }}?check_in={{ check_in }}&check_out={{ check_out }}&guests={{ guests }}" class="block w-full h-full">
-              <img src="{{ listing.primary_photo_url }}" alt="{{ listing.title }}" loading="lazy" class="w-full h-full object-cover" />
-              <div class="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-[#0b0c0a]/75 to-transparent pointer-events-none"></div>
+          <div class="aspect-[4/3] bg-[#18372f] relative overflow-hidden">
+            <a href="/listings/{{ listing.id }}?check_in={{ check_in }}&check_out={{ check_out }}&guests={{ guests }}&amp;city={{ selected_city|urlencode }}" class="block w-full h-full">
+              <img src="{{ listing.primary_photo_url }}" alt="{{ public_fields.get('title', listing.title) }}" loading="lazy" class="w-full h-full object-cover" />
+              <div class="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-[#10211e]/75 to-transparent pointer-events-none"></div>
             </a>
             <div class="absolute top-3 left-3 right-3 flex items-center justify-between gap-2 pointer-events-none">
               {% if listing.instant_book %}
                 <span class="sj-pill">{{ t.instant_book }}</span>
               {% else %}
-                <span class="sj-pill !bg-[#666b2c]">Request Book</span>
+                <span class="sj-pill !bg-[#16705f]">Request Book</span>
               {% endif %}
               {% if listing.reviews %}
                 <span class="sj-pill">★ {{ listing.average_rating }}</span>
               {% endif %}
             </div>
-            <span class="sj-pill absolute bottom-3 left-3 !bg-[#0b0c0a]/90 pointer-events-none">
+            <span class="sj-pill absolute bottom-3 left-3 !bg-[#10211e]/90 pointer-events-none">
               📍 {{ listing.neighborhood or listing.city }}
             </span>
             <button type="button"
                     data-open-modal
-                    data-modal-title="{{ listing.title }}"
-                    data-modal-badge="{{ listing.neighborhood or listing.city }}"
+                    data-modal-title="{{ public_fields.get('title', listing.title) }}"
+                    data-modal-badge="{{ public_fields.get('area', listing.neighborhood or listing.city) }}"
                     data-modal-img="{{ listing.primary_photo_url }}"
                     data-modal-price="{{ format_money(listing.price_per_night_cents) }} / {{ t.per_night }}"
-                    data-modal-desc="{{ listing.description }}"
-                    data-modal-href="/listings/{{ listing.id }}?check_in={{ check_in }}&check_out={{ check_out }}&guests={{ guests }}"
+                    data-modal-desc="{{ public_fields.get('description', listing.description) }}"
+                    data-modal-href="/listings/{{ listing.id }}?check_in={{ check_in }}&check_out={{ check_out }}&guests={{ guests }}&amp;city={{ selected_city|urlencode }}"
                     data-modal-cta="Open &amp; Book Stay"
-                    class="sj-tappable absolute bottom-3 right-3 sj-pill !bg-white/90 !text-[#0b0c0a] hover:!bg-[#d4ddaa]">
+                    class="sj-tappable absolute bottom-3 right-3 sj-pill !bg-white/90 !text-[#10211e] hover:!bg-[#d9eee5]">
               Preview
             </button>
           </div>
 
-          <a href="/listings/{{ listing.id }}?check_in={{ check_in }}&check_out={{ check_out }}&guests={{ guests }}" class="p-5 flex-1 flex flex-col justify-between">
+          <a href="/listings/{{ listing.id }}?check_in={{ check_in }}&check_out={{ check_out }}&guests={{ guests }}&amp;city={{ selected_city|urlencode }}" class="p-5 flex-1 flex flex-col justify-between">
             <div>
-              <h3 class="font-bold text-[#0b0c0a] text-base line-clamp-1">{{ listing.title }}</h3>
-              <p class="text-sm text-[#4a4e42] mt-1">
+              <h3 class="font-bold text-[#10211e] text-base line-clamp-1">{{ public_fields.get('title', listing.title) }}</h3>
+              <p class="text-sm text-[#52665f] mt-1">
                 {{ listing.property_type.replace('_', ' ').title() }} · Up to {{ listing.max_guests }} guests
               </p>
-              <p class="text-xs text-[#5a5e50] mt-1">
+              <p class="text-xs text-[#61756e] mt-1">
                 {{ listing.bedrooms }} bedroom(s) · {{ listing.beds }} bed(s) · {{ listing.bathrooms }} bath(s)
               </p>
             </div>
             <div class="mt-4 pt-3 border-t border-[#eceee2] flex items-center justify-between">
               <div class="flex items-baseline gap-1">
-                <span class="text-lg font-bold text-[#0b0c0a]">{{ format_money(listing.price_per_night_cents) }}</span>
-                <span class="text-xs text-[#5a5e50]">/ {{ t.per_night }}</span>
+                <span class="text-lg font-bold text-[#10211e]">{{ format_money(listing.price_per_night_cents) }}</span>
+                <span class="text-xs text-[#61756e]">/ {{ t.per_night }}</span>
               </div>
-              <span class="text-xs font-bold uppercase tracking-wider text-[#666b2c]">View →</span>
+              <span class="text-xs font-bold uppercase tracking-wider text-[#16705f]">View →</span>
             </div>
           </a>
         </div>
       {% endfor %}
     </div>
   {% else %}
-    <div class="bg-white rounded-2xl border border-[#dce0cf] p-12 text-center" data-scroll-reveal>
-      <p class="text-[#0b0c0a] font-semibold">No properties match your search criteria.</p>
+    <div class="bg-white rounded-2xl border border-[#d3e2db] p-12 text-center" data-scroll-reveal>
+      <p class="text-[#10211e] font-semibold">No properties match your search criteria.</p>
       <a href="/#explore-stays" class="inline-block mt-3 btn-olive px-5 py-2 rounded-full text-sm font-semibold">Clear filters</a>
     </div>
   {% endif %}
