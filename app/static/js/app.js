@@ -210,7 +210,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // 7. Privacy-safe property maps and host location picker
   const mapsConfigNode = document.getElementById("maps-runtime-config");
-  let mapsConfig = { googleEnabled: false, apiKey: "", center: { lat: 23.1815, lng: 79.9864, zoom: 12 } };
+  let mapsConfig = { googleEnabled: false, apiKey: "", center: { lat: 20.5937, lng: 78.9629, zoom: 5 } };
   try {
     if (mapsConfigNode) mapsConfig = { ...mapsConfig, ...JSON.parse(mapsConfigNode.textContent) };
   } catch (_) {
@@ -282,8 +282,8 @@ document.addEventListener("DOMContentLoaded", () => {
   };
 
   const defaultCenter = () => ({
-    lat: Number(mapsConfig.center?.lat) || 23.1815,
-    lng: Number(mapsConfig.center?.lng) || 79.9864,
+    lat: Number(mapsConfig.center?.lat) || 20.5937,
+    lng: Number(mapsConfig.center?.lng) || 78.9629,
     zoom: Number(mapsConfig.center?.zoom) || 12,
   });
 
