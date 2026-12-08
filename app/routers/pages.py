@@ -239,11 +239,12 @@ def listing_detail(
         map_latitude = float(default_center.get("lat", 23.1815))
         map_longitude = float(default_center.get("lng", 79.9864))
 
+    booking_city_enabled = settings.city_bookings_enabled(listing.city)
     ci = _parse_date(check_in)
     co = _parse_date(check_out)
     quote = None
     available = True
-    if ci and co and co > ci:
+    if booking_city_enabled and ci and co and co > ci:
         available = is_listing_available(db, listing.id, ci, co)
         quote = calculate_booking_price(
             listing.price_per_night_cents,
@@ -266,6 +267,7 @@ def listing_detail(
         "listing_detail.html",
         {
             "listing": listing,
+            "booking_city_enabled": booking_city_enabled,
             "check_in": check_in or "",
             "check_out": check_out or "",
             "guests": min(guests, listing.max_guests),
