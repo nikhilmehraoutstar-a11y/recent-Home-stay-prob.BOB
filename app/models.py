@@ -103,7 +103,7 @@ class Listing(Base):
     def primary_photo_url(self) -> str:
         if self.photos:
             return self.photos[0].url
-        return "/static/images/jabalpur/hero-bhedaghat.jpg"
+        return "/static/images/stay-placeholder.svg"
 
     @property
     def average_rating(self) -> float:
