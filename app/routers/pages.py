@@ -90,7 +90,12 @@ def home(
     db: Session = Depends(get_db),
 ):
     available_cities = get_active_cities(db)
-    requested_city = (city or "").strip()
+    if "city" in request.query_params:
+        requested_city = (city or "").strip()
+    elif request.cookies.get("stay_city") is not None:
+        requested_city = request.cookies.get("stay_city", "").strip()
+    else:
+        requested_city = settings.city_name
     selected_city = next(
         (name for name in available_cities if name.casefold() == requested_city.casefold()),
         "",
