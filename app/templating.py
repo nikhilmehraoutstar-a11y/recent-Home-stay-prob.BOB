@@ -47,8 +47,11 @@ def render(
     status_code: int = 200,
 ):
     available_cities = get_active_cities(db)
-    requested_city = request.query_params.get("city", "").strip()
-    if "city" not in request.query_params:
+    if "city" in request.query_params:
+        requested_city = request.query_params.get("city", "").strip()
+    elif request.cookies.get("stay_city") is not None:
+        requested_city = request.cookies.get("stay_city", "").strip()
+    else:
         requested_city = settings.city_name
     selected_city = next(
         (name for name in available_cities if name.casefold() == requested_city.casefold()),
