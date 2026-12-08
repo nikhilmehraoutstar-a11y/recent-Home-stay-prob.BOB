@@ -120,7 +120,7 @@
           <div class="sj-portrait-card sj-showcase-card-top group"
                data-scroll-reveal
                data-reveal-delay="{{ idx * 85 }}">
-            <a href="/listings/{{ item.id }}?check_in={{ check_in }}&check_out={{ check_out }}&guests={{ guests }}{% if selected_city %}&amp;city={{ selected_city|urlencode }}{% endif %}"
+            <a href="/listings/{{ item.id }}?check_in={{ check_in }}&check_out={{ check_out }}&guests={{ guests }}&amp;city={{ selected_city|urlencode }}"
                class="block w-full h-full">
               <img src="{{ item.primary_photo_url }}" alt="{{ public_fields.get('title', item.title) }}" loading="lazy" />
               <div class="sj-card-scrim"></div>
@@ -141,7 +141,7 @@
                     data-modal-img="{{ item.primary_photo_url }}"
                     data-modal-price="{{ format_money(item.price_per_night_cents) }} / {{ t.per_night }}"
                     data-modal-desc="{{ public_fields.get('description', item.description) }}"
-                    data-modal-href="/listings/{{ item.id }}?check_in={{ check_in }}&check_out={{ check_out }}&guests={{ guests }}{% if selected_city %}&amp;city={{ selected_city|urlencode }}{% endif %}"
+                    data-modal-href="/listings/{{ item.id }}?check_in={{ check_in }}&check_out={{ check_out }}&guests={{ guests }}&amp;city={{ selected_city|urlencode }}"
                     data-modal-cta="View &amp; Book Stay"
                     aria-label="Quick preview {{ public_fields.get('title', item.title) }}"
                     class="sj-tappable absolute top-3 right-3 sj-pill !bg-[#10211e]/80 hover:!bg-[#16705f] opacity-90 sm:opacity-0 sm:group-hover:opacity-100 focus:opacity-100 transition-opacity">
@@ -211,7 +211,7 @@
           <div class="sj-portrait-card {{ pos_class }} group"
                data-scroll-reveal
                data-reveal-delay="{{ (offset + 4) * 85 }}">
-            <a href="/listings/{{ item.id }}?check_in={{ check_in }}&check_out={{ check_out }}&guests={{ guests }}{% if selected_city %}&amp;city={{ selected_city|urlencode }}{% endif %}"
+            <a href="/listings/{{ item.id }}?check_in={{ check_in }}&check_out={{ check_out }}&guests={{ guests }}&amp;city={{ selected_city|urlencode }}"
                class="block w-full h-full">
               <img src="{{ item.primary_photo_url }}" alt="{{ public_fields.get('title', item.title) }}" loading="lazy" />
               <div class="sj-card-scrim"></div>
@@ -232,7 +232,7 @@
                     data-modal-img="{{ item.primary_photo_url }}"
                     data-modal-price="{{ format_money(item.price_per_night_cents) }} / {{ t.per_night }}"
                     data-modal-desc="{{ public_fields.get('description', item.description) }}"
-                    data-modal-href="/listings/{{ item.id }}?check_in={{ check_in }}&check_out={{ check_out }}&guests={{ guests }}{% if selected_city %}&amp;city={{ selected_city|urlencode }}{% endif %}"
+                    data-modal-href="/listings/{{ item.id }}?check_in={{ check_in }}&check_out={{ check_out }}&guests={{ guests }}&amp;city={{ selected_city|urlencode }}"
                     data-modal-cta="View &amp; Book Stay"
                     aria-label="Quick preview {{ public_fields.get('title', item.title) }}"
                     class="sj-tappable absolute top-3 right-3 sj-pill !bg-[#10211e]/80 hover:!bg-[#16705f] opacity-90 sm:opacity-0 sm:group-hover:opacity-100 focus:opacity-100 transition-opacity">
@@ -295,7 +295,7 @@
         data-scroll-reveal
         data-reveal-delay="60"
         class="bg-white p-4 sm:p-5 rounded-2xl shadow-sm border border-[#d3e2db] grid grid-cols-1 md:grid-cols-6 gap-3 items-end mb-8">
-    {% if selected_city %}<input type="hidden" name="city" value="{{ selected_city }}" />{% endif %}
+    <input type="hidden" name="city" value="{{ selected_city }}" />
     <div class="md:col-span-2">
       <label for="search-q" class="block text-xs font-semibold uppercase tracking-wide text-[#52665f] mb-1">Location</label>
       <input id="search-q" type="text" name="q" value="{{ q }}" placeholder="{{ t.search_placeholder }}"
@@ -356,7 +356,7 @@
              data-scroll-reveal
              data-reveal-delay="{{ (loop.index0 % 3) * 75 }}">
           <div class="aspect-[4/3] bg-[#18372f] relative overflow-hidden">
-            <a href="/listings/{{ listing.id }}?check_in={{ check_in }}&check_out={{ check_out }}&guests={{ guests }}{% if selected_city %}&amp;city={{ selected_city|urlencode }}{% endif %}" class="block w-full h-full">
+            <a href="/listings/{{ listing.id }}?check_in={{ check_in }}&check_out={{ check_out }}&guests={{ guests }}&amp;city={{ selected_city|urlencode }}" class="block w-full h-full">
               <img src="{{ listing.primary_photo_url }}" alt="{{ public_fields.get('title', listing.title) }}" loading="lazy" class="w-full h-full object-cover" />
               <div class="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-[#10211e]/75 to-transparent pointer-events-none"></div>
             </a>
@@ -380,14 +380,14 @@
                     data-modal-img="{{ listing.primary_photo_url }}"
                     data-modal-price="{{ format_money(listing.price_per_night_cents) }} / {{ t.per_night }}"
                     data-modal-desc="{{ public_fields.get('description', listing.description) }}"
-                    data-modal-href="/listings/{{ listing.id }}?check_in={{ check_in }}&check_out={{ check_out }}&guests={{ guests }}{% if selected_city %}&amp;city={{ selected_city|urlencode }}{% endif %}"
+                    data-modal-href="/listings/{{ listing.id }}?check_in={{ check_in }}&check_out={{ check_out }}&guests={{ guests }}&amp;city={{ selected_city|urlencode }}"
                     data-modal-cta="Open &amp; Book Stay"
                     class="sj-tappable absolute bottom-3 right-3 sj-pill !bg-white/90 !text-[#10211e] hover:!bg-[#d9eee5]">
               Preview
             </button>
           </div>
 
-          <a href="/listings/{{ listing.id }}?check_in={{ check_in }}&check_out={{ check_out }}&guests={{ guests }}{% if selected_city %}&amp;city={{ selected_city|urlencode }}{% endif %}" class="p-5 flex-1 flex flex-col justify-between">
+          <a href="/listings/{{ listing.id }}?check_in={{ check_in }}&check_out={{ check_out }}&guests={{ guests }}&amp;city={{ selected_city|urlencode }}" class="p-5 flex-1 flex flex-col justify-between">
             <div>
               <h3 class="font-bold text-[#10211e] text-base line-clamp-1">{{ public_fields.get('title', listing.title) }}</h3>
               <p class="text-sm text-[#52665f] mt-1">
