@@ -54,7 +54,7 @@
       <textarea id="cancellation-policy" name="cancellation_policy_text" rows="5" maxlength="5000"
                 placeholder="Write the exact cancellation terms guests should read before requesting a stay."
                 class="w-full border border-amber-300 rounded-lg px-3 py-2 text-sm">{{ cancellation_policy_text|default(listing.cancellation_policy_text if listing else '') }}</textarea>
-      <p class="text-xs text-amber-900">This text is shown to guests and saved with each new booking request. StayJabalpur does not collect or refund direct host payments. Avoid terms you cannot honor.</p>
+      <p class="text-xs text-amber-900">This text is shown to guests and saved with each new booking request. Stay does not collect or refund direct host payments. Avoid terms you cannot honor.</p>
       {% if listing and listing.cancellation_policy_updated_at %}<p class="text-xs text-gray-600">Published policy version {{ listing.cancellation_policy_version }} · updated {{ listing.cancellation_policy_updated_at.strftime('%b %d, %Y') }}</p>{% endif %}
     </section>
 
