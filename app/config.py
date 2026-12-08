@@ -75,7 +75,7 @@ class Settings:
     cloudinary_cloud_name: str = os.getenv("CLOUDINARY_CLOUD_NAME", "")
     cloudinary_api_key: str = os.getenv("CLOUDINARY_API_KEY", "")
     cloudinary_api_secret: str = os.getenv("CLOUDINARY_API_SECRET", "")
-    cloudinary_folder: str = os.getenv("CLOUDINARY_FOLDER", "stayjabalpur/listing-photos")
+    cloudinary_folder: str = os.getenv("CLOUDINARY_FOLDER", "stay/listing-photos")
 
     city_config: Dict[str, Any] = field(default_factory=dict)
 
