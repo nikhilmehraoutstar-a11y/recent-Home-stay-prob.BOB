@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>{% block title %}{{ settings.app_name }} — {{ settings.city_name }}{% endblock %}</title>
-  <meta name="description" content="{% block meta_description %}Book verified rooms, homes, and boutique hotels in {{ settings.city_name }} on {{ settings.app_name }}.{% endblock %}" />
+  <title>{% block title %}Stay — {{ selected_city if selected_city else 'All Cities' }}{% endblock %}</title>
+  <meta name="description" content="{% block meta_description %}{{ 'Book verified rooms, homes, and boutique hotels in ' ~ selected_city ~ '.' if selected_city else 'Discover verified rooms, homes, and boutique hotels across available cities.' }}{% endblock %}" />
   <link rel="canonical" href="{{ canonical_url }}" />
   <meta property="og:site_name" content="{{ settings.app_name }}" />
-  <meta property="og:title" content="{% block og_title %}{{ settings.app_name }} — {{ settings.city_name }}{% endblock %}" />
-  <meta property="og:description" content="{% block og_description %}Book verified rooms, homes, and boutique hotels in {{ settings.city_name }}.{% endblock %}" />
+  <meta property="og:title" content="{% block og_title %}Stay — {{ selected_city if selected_city else 'All Cities' }}{% endblock %}" />
+  <meta property="og:description" content="{% block og_description %}{{ 'Find a place to stay in ' ~ selected_city ~ '.' if selected_city else 'Find a place to stay across our available cities.' }}{% endblock %}" />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="{{ canonical_url }}" />
   <meta name="twitter:card" content="summary_large_image" />
@@ -41,14 +41,20 @@
 <body class="min-h-screen flex flex-col">
   <header id="site-header" class="sj-header {% block header_class %}bg-[#10211e]/95 border-b border-white/10 backdrop-blur-md sticky top-0{% endblock %} text-white z-40">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
-      <a href="/" class="sj-tappable flex items-center gap-2.5 px-1.5 py-1 rounded-lg group">
-        <span class="sj-display text-lg sm:text-xl tracking-tight text-white group-hover:text-[#d9eee5] transition-colors">
-          {{ settings.app_name }}
-        </span>
-        <span class="sj-pill !bg-[#16705f] !text-white !text-[11px] !py-0.5 !px-2.5">
-          {{ settings.city_name }}
-        </span>
-      </a>
+      <div class="flex items-center gap-2.5 px-1.5 py-1 rounded-lg">
+        <a href="/" class="sj-tappable sj-display text-lg sm:text-xl tracking-tight text-white hover:text-[#d9eee5] transition-colors">Stay</a>
+        <form method="get" action="/" class="inline-flex items-center">
+          <label for="header-city-select" class="sr-only">Choose a city</label>
+          <select id="header-city-select" name="city" aria-label="Choose a city"
+                  onchange="this.form.submit()"
+                  class="sj-pill !bg-[#16705f] !text-white !text-[11px] !py-1 !px-2.5 border-0 cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#d9eee5]">
+            <option value="" {% if not selected_city %}selected{% endif %}>All Cities</option>
+            {% for city_name in available_cities %}
+              <option value="{{ city_name }}" {% if selected_city == city_name %}selected{% endif %}>{{ city_name }}</option>
+            {% endfor %}
+          </select>
+        </form>
+      </div>
 
       <!-- Desktop Navigation -->
       <nav aria-label="Main navigation" class="hidden md:flex items-center gap-5 text-sm font-medium text-white/90">
@@ -134,7 +140,7 @@
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 text-xs grid grid-cols-1 md:grid-cols-[1fr_auto_1.2fr] gap-6 items-start">
       <div>
         <span class="sj-display text-sm text-white">{{ settings.app_name }}</span>
-        <span class="ml-2 text-[#d9eee5]">· {{ settings.city_name }}, {{ settings.city_config.get('region_or_state', '') }} ({{ settings.currency }})</span>
+        <span class="ml-2 text-[#d9eee5]">· {{ selected_city if selected_city else 'All Cities' }} ({{ settings.currency }})</span>
       </div>
       <div class="flex flex-col gap-2 text-white/85">
         <span class="text-[10px] uppercase tracking-[0.18em] font-bold text-[#d9eee5]">Developer Contact</span>
@@ -142,7 +148,11 @@
         <a href="mailto:nikhilmehra.outstar@gmail.com" class="hover:text-white transition-colors">nikhilmehra.outstar@gmail.com</a>
       </div>
       <div class="max-w-xl text-white/60 leading-relaxed">
+        {% if selected_city == 'Jabalpur' %}
         {{ settings.regulations.get('compliance_notice', '') }}
+        {% else %}
+        Local lodging rules, permits, and taxes vary by city. Hosts must verify the requirements that apply to each property.
+        {% endif %}
       </div>
     </div>
   </footer>
@@ -158,7 +168,7 @@
                 class="sj-tappable absolute top-3 right-3 w-9 h-9 rounded-full bg-[#10211e]/85 text-white flex items-center justify-center hover:bg-[#10211e]">
           ✕
         </button>
-        <span id="sj-modal-badge" class="sj-pill absolute bottom-3 left-3">Jabalpur</span>
+        <span id="sj-modal-badge" class="sj-pill absolute bottom-3 left-3">All Cities</span>
       </div>
       <div class="p-6">
         <div class="flex flex-wrap items-baseline justify-between gap-2">
