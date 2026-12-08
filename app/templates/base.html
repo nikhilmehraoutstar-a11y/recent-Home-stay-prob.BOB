@@ -34,7 +34,7 @@
   <script type="application/json" id="maps-runtime-config">{{ {
     "googleEnabled": settings.maps_provider|lower == "google" and settings.maps_api_key and "placeholder" not in settings.maps_api_key|lower,
     "apiKey": settings.maps_api_key if settings.maps_provider|lower == "google" and "placeholder" not in settings.maps_api_key|lower else "",
-    "center": settings.city_config.get("default_map_center", {"lat": 23.1815, "lng": 79.9864, "zoom": 12})
+    "center": settings.city_config.get("default_map_center", {"lat": 23.1815, "lng": 79.9864, "zoom": 12}) if selected_city == "Jabalpur" else {"lat": 20.5937, "lng": 78.9629, "zoom": 5}
   }|tojson }}</script>
   {% block head %}{% endblock %}
 </head>
