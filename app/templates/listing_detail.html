@@ -181,14 +181,14 @@
 
       <div class="mb-4 rounded-xl border border-[#d3e2db] bg-[#f4f7f2] p-3 text-sm text-[#344b43]">
         <p class="font-semibold">Request first · pay the host at the property</p>
-        <p class="mt-1">Submitting these dates sends a request. Your booking is not confirmed until the host accepts it. StayJabalpur does not collect, process, or verify this payment.</p>
+        <p class="mt-1">Submitting these dates sends a request. Your booking is not confirmed until the host accepts it. Stay does not collect, process, or verify this payment.</p>
       </div>
 
       <div class="mb-4 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
         <p class="font-semibold">Cancellation terms</p>
         {% if listing.cancellation_policy_text %}
           <p class="mt-1 whitespace-pre-line">{{ listing.cancellation_policy_text }}</p>
-          <p class="mt-2 text-xs">Published policy version {{ listing.cancellation_policy_version }}. Any payment or refund is handled directly between you and the host; StayJabalpur does not process or verify it.</p>
+          <p class="mt-2 text-xs">Published policy version {{ listing.cancellation_policy_version }}. Any payment or refund is handled directly between you and the host; Stay does not process or verify it.</p>
         {% else %}
           <p class="mt-1">No cancellation policy published. Ask the host about their terms before requesting. Any payment or refund is handled directly between you and the host.</p>
         {% endif %}
@@ -250,7 +250,7 @@
             </div>
 
             {% if quote.service_fee_cents == 0 %}
-              <p class="text-xs text-gray-500">No StayJabalpur checkout or service fee is included. Payment is made directly to the host at the property.</p>
+              <p class="text-xs text-gray-500">No Stay checkout or service fee is included. Payment is made directly to the host at the property.</p>
             {% endif %}
 
             <form method="post" action="/listings/{{ listing.id }}/book" class="pt-3 space-y-3">
