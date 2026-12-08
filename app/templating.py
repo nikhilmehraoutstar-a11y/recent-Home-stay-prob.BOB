@@ -6,13 +6,36 @@ from fastapi.templating import Jinja2Templates
 from sqlalchemy.orm import Session
 
 from app.config import get_translations, settings
-from app.models import Message, User
+from app.models import Listing, Message, User
 from app.services.pricing import format_money
 
 TEMPLATES_DIR = Path(__file__).resolve().parent / "templates"
 templates = Jinja2Templates(directory=str(TEMPLATES_DIR))
 templates.env.globals["format_money"] = format_money
 templates.env.globals["settings"] = settings
+
+
+def get_active_cities(db: Optional[Session]) -> list[str]:
+    """Return the canonical city choices from active public listings.
+
+    The listings table is the single source of truth: the first active listing
+    in a new city automatically adds that city to the site-wide selector.
+    """
+    if db is None:
+        return []
+    rows = (
+        db.query(Listing.city)
+        .filter(Listing.status == "active", Listing.city.isnot(None), Listing.city != "")
+        .distinct()
+        .order_by(Listing.city.asc())
+        .all()
+    )
+    cities_by_key = {}
+    for (city_name,) in rows:
+        value = (city_name or "").strip()
+        if value:
+            cities_by_key.setdefault(value.casefold(), value)
+    return sorted(cities_by_key.values(), key=str.casefold)
 
 
 def render(
@@ -23,6 +46,12 @@ def render(
     db: Optional[Session] = None,
     status_code: int = 200,
 ):
+    available_cities = get_active_cities(db)
+    requested_city = request.query_params.get("city", "").strip()
+    selected_city = next(
+        (name for name in available_cities if name.casefold() == requested_city.casefold()),
+        "",
+    )
     ctx: Dict[str, Any] = {
         "request": request,
         "user": user,
@@ -31,6 +60,8 @@ def render(
         "unread_count": 0,
         "csrf_token": getattr(request.state, "csrf_token", ""),
         "canonical_url": f"{settings.base_url}{request.url.path}",
+        "available_cities": available_cities,
+        "selected_city": selected_city,
     }
     if user and db:
         ctx["unread_count"] = (
