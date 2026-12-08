@@ -5,9 +5,35 @@
 {% block full_bleed_top %}
 <!-- 1. Full-Bleed Hero Section (Matched to Video Entrance & Layout) -->
 <section class="sj-hero" aria-label="Stay hero">
-  <img src="{% if selected_city == "Jabalpur" %}/static/images/jabalpur/narmada-valley.jpg{% elif listings %}{{ listings[0].primary_photo_url }}{% else %}/static/images/stay-placeholder.svg{% endif %}"
-       alt="{% if selected_city == "Jabalpur" %}Golden sunrise over the Narmada river in Jabalpur{% else %}A welcoming place to find your next stay{% endif %}"
+  {% if selected_city == "Jabalpur" %}
+  <div class="sj-hero-slideshow" data-hero-slideshow data-city-slideshow="jabalpur" aria-hidden="true">
+    <img class="sj-hero-bg sj-hero-slide is-active" data-hero-slide
+         src="/static/images/slideshows/jabalpur-palace-01.webp"
+         alt="" fetchpriority="high" decoding="async" />
+    <img class="sj-hero-bg sj-hero-slide" data-hero-slide
+         data-src="/static/images/slideshows/jabalpur-heritage-haveli-02.webp"
+         alt="" loading="lazy" decoding="async" />
+    <img class="sj-hero-bg sj-hero-slide" data-hero-slide
+         data-src="/static/images/slideshows/jabalpur-luxury-resort-03.webp"
+         alt="" loading="lazy" decoding="async" />
+  </div>
+  {% elif not selected_city %}
+  <div class="sj-hero-slideshow" data-hero-slideshow data-city-slideshow="all-cities" aria-hidden="true">
+    <img class="sj-hero-bg sj-hero-slide is-active" data-hero-slide
+         src="/static/images/slideshows/all-cities-royal-palace-01.webp"
+         alt="" fetchpriority="high" decoding="async" />
+    <img class="sj-hero-bg sj-hero-slide" data-hero-slide
+         data-src="/static/images/slideshows/all-cities-heritage-haveli-02.webp"
+         alt="" loading="lazy" decoding="async" />
+    <img class="sj-hero-bg sj-hero-slide" data-hero-slide
+         data-src="/static/images/slideshows/all-cities-luxury-resort-03.webp"
+         alt="" loading="lazy" decoding="async" />
+  </div>
+  {% else %}
+  <img src="{% if listings %}{{ listings[0].primary_photo_url }}{% else %}/static/images/stay-placeholder.svg{% endif %}"
+       alt="A welcoming place to find your next stay"
        class="sj-hero-bg" />
+  {% endif %}
   <div class="sj-hero-scrim" aria-hidden="true"></div>
 
   <div class="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 text-center text-white pt-16 pb-10">
