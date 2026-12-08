@@ -48,6 +48,8 @@ def render(
 ):
     available_cities = get_active_cities(db)
     requested_city = request.query_params.get("city", "").strip()
+    if "city" not in request.query_params:
+        requested_city = settings.city_name
     selected_city = next(
         (name for name in available_cities if name.casefold() == requested_city.casefold()),
         "",
