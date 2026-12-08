@@ -239,7 +239,7 @@
               Quick View
             </button>
           </div>
-        {% else %}
+        {% elif idx < curated_places|length %}
           {% set card = curated_places[idx] %}
           <div class="sj-portrait-card {{ pos_class }} group"
                data-scroll-reveal
