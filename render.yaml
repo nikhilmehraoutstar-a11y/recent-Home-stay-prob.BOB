@@ -38,7 +38,7 @@ services:
       - key: CLOUDINARY_API_SECRET
         sync: false
       - key: CLOUDINARY_FOLDER
-        value: stayjabalpur/listing-photos
+        value: stay/listing-photos
       - key: MAPS_PROVIDER
         value: google
       - key: MAPS_API_KEY
