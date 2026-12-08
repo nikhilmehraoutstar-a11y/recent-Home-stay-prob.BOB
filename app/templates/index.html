@@ -11,21 +11,24 @@
   <div class="sj-hero-scrim" aria-hidden="true"></div>
 
   <div class="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 text-center text-white pt-16 pb-10">
-    <h1 class="sj-hero-enter sj-display-italic text-4xl sm:text-6xl md:text-7xl lg:text-[4.8rem] text-white drop-shadow-md"
+    <div class="sj-hero-enter sj-hero-kicker" style="animation-delay: 80ms;">
+      Thoughtfully chosen stays · Rooted in local places
+    </div>
+    <h1 class="sj-hero-enter sj-hero-title drop-shadow-md"
         style="animation-delay: 140ms;">
-      {% if selected_city %}STAY IN {{ selected_city|upper }}{% else %}STAY, YOUR WAY{% endif %}
+      {% if selected_city %}Find your place in <span class="sj-hero-title__accent">{{ selected_city }}</span>{% else %}Find a stay worth <span class="sj-hero-title__accent">remembering.</span>{% endif %}
     </h1>
 
-    <p class="sj-hero-enter mt-4 text-sm sm:text-base md:text-lg text-white/90 max-w-xl mx-auto font-normal leading-relaxed"
+    <p class="sj-hero-enter sj-hero-copy"
        style="animation-delay: 280ms;">
-      {% if selected_city == "Jabalpur" %}{{ t.tagline }} — from Bhedaghat marble vistas to Civil Lines lofts and Wright Town boutique hotels.{% else %}{{ t.tagline }}. Discover welcoming places to stay across the cities we serve.{% endif %}
+      {% if selected_city == "Jabalpur" %}{{ t.tagline }} — from the marble cliffs of Bhedaghat to the quiet lanes of Civil Lines and Wright Town.{% else %}Thoughtful places to stay, with a more local way to discover the cities you love.{% endif %}
     </p>
 
-    <div class="sj-hero-enter mt-7 flex flex-wrap items-center justify-center gap-3"
+    <div class="sj-hero-enter sj-hero-actions mt-7 flex flex-wrap items-center justify-center gap-3"
          style="animation-delay: 420ms;">
       <a href="#explore-stays"
          class="btn-olive-glass px-7 py-3 rounded-[10px] text-sm font-semibold tracking-wide">
-        Start Your Stay
+        Explore stays
       </a>
       {% if selected_city == "Jabalpur" %}
       <button type="button"
@@ -44,6 +47,7 @@
       <a href="#explore-stays" class="sj-tappable px-6 py-3 rounded-[10px] bg-white/12 hover:bg-white/22 border border-white/30 text-white text-sm font-semibold backdrop-blur-sm">Explore Stays</a>
       {% endif %}
     </div>
+    <p class="sj-hero-note">Rooms <span>•</span> Homes <span>•</span> Guesthouses <span>•</span> Boutique stays</p>
   </div>
 </section>
 
@@ -283,18 +287,18 @@
 <section id="explore-stays" class="scroll-mt-20">
   <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-6" data-scroll-reveal>
     <div>
-      <span class="sj-pill mb-2">Live Availability</span>
-      <h2 class="sj-display text-2xl sm:text-3xl text-[#10211e]">
-        {% if selected_city %}{{ t.tagline }} in {{ selected_city }}{% else %}{{ t.tagline }} across all available cities{% endif %}
+      <span class="sj-section-kicker">Make yourself at home</span>
+      <h2 class="sj-section-title">
+        {% if selected_city %}Discover stays in {{ selected_city }}{% else %}Explore stays across our cities{% endif %}
       </h2>
     </div>
-    <p class="text-sm text-[#52665f]">Verified local stays, private rooms, and boutique hotel rooms.</p>
+    <p class="text-sm text-[#52665f] max-w-sm leading-relaxed">Browse rooms, homes, guesthouses and boutique hotel stays for your next visit.</p>
   </div>
 
   <form method="get" action="/#explore-stays"
         data-scroll-reveal
         data-reveal-delay="60"
-        class="bg-white p-4 sm:p-5 rounded-2xl shadow-sm border border-[#d3e2db] grid grid-cols-1 md:grid-cols-6 gap-3 items-end mb-8">
+        class="sj-search-panel bg-white p-4 sm:p-5 rounded-2xl shadow-sm border border-[#d3e2db] grid grid-cols-1 md:grid-cols-6 gap-3 items-end mb-8">
     <input type="hidden" name="city" value="{{ selected_city }}" />
     <div class="md:col-span-2">
       <label for="search-q" class="block text-xs font-semibold uppercase tracking-wide text-[#52665f] mb-1">Location</label>
@@ -352,7 +356,7 @@
     <div id="search-list-view" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
       {% for listing in listings %}
         {% set public_fields = public_listing_fields.get(listing.id, {}) %}
-        <div class="bg-white rounded-2xl border border-[#d3e2db] overflow-hidden card-hover flex flex-col"
+        <div class="sj-listing-card bg-white rounded-2xl border border-[#d3e2db] overflow-hidden card-hover flex flex-col"
              data-scroll-reveal
              data-reveal-delay="{{ (loop.index0 % 3) * 75 }}">
           <div class="aspect-[4/3] bg-[#18372f] relative overflow-hidden">
