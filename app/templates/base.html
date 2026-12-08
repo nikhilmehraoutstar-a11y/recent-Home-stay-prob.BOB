@@ -15,7 +15,7 @@
   <meta name="csrf-token" content="{{ csrf_token }}" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
@@ -30,7 +30,7 @@
       }
     }
   </script>
-  <link rel="stylesheet" href="/static/css/app.css" />
+  <link rel="stylesheet" href="/static/css/app.css?v=premium-refresh-1" />
   <script type="application/json" id="maps-runtime-config">{{ {
     "googleEnabled": settings.maps_provider|lower == "google" and settings.maps_api_key and "placeholder" not in settings.maps_api_key|lower,
     "apiKey": settings.maps_api_key if settings.maps_provider|lower == "google" and "placeholder" not in settings.maps_api_key|lower else "",
@@ -42,7 +42,7 @@
   <header id="site-header" class="sj-header {% block header_class %}bg-[#10211e]/95 border-b border-white/10 backdrop-blur-md sticky top-0{% endblock %} text-white z-40">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
       <div class="flex items-center gap-2.5 px-1.5 py-1 rounded-lg">
-        <a href="/?city={{ selected_city|urlencode }}" class="sj-tappable sj-display text-lg sm:text-xl tracking-tight text-white hover:text-[#d9eee5] transition-colors">Stay</a>
+        <a href="/?city={{ selected_city|urlencode }}" class="sj-tappable sj-brand text-white hover:text-[#f0e5d1] transition-colors">Stay</a>
         <form method="get" action="/" class="inline-flex items-center">
           <label for="header-city-select" class="sr-only">Choose a city</label>
           <select id="header-city-select" name="city" aria-label="Choose a city"
