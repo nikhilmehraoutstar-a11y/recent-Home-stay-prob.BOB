@@ -667,14 +667,14 @@ def booking_decision(
                 booking.guest.email,
                 f"Booking confirmed: {booking.listing.title}",
                 f"{user.full_name} confirmed your stay from {booking.check_in} to {booking.check_out}. "
-                "Payment is due directly to the host at the property. StayJabalpur does not collect or verify this payment.",
+                "Payment is due directly to the host at the property. Stay does not collect or verify this payment.",
             )
         else:
             send_email(
                 booking.guest.email,
                 f"Booking request declined: {booking.listing.title}",
                 f"{user.full_name} declined your request for {booking.check_in} to {booking.check_out}. "
-                "No payment is due to StayJabalpur.",
+                "No payment is due to Stay.",
             )
     else:
         # Keep the old decision path for historical Stripe bookings only.
@@ -697,7 +697,7 @@ def booking_decision(
                 booking.guest.email,
                 f"Reservation Declined: {booking.listing.title}",
                 f"{user.full_name} declined your reservation for {booking.check_in} to {booking.check_out}. "
-                "StayJabalpur did not issue a refund; contact support about the historical Stripe payment.",
+                "Stay did not issue a refund; contact support about the historical Stripe payment.",
             )
 
     return RedirectResponse("/host", status_code=303)
@@ -763,7 +763,7 @@ def report_direct_payment_received(
         booking.guest.email,
         f"Host reported payment for {booking.listing.title}",
         f"The host reported receiving {booking.currency} {booking.total_cents / 100:.2f} directly for booking #{booking.id}. "
-        "This payment was made to the host and was not processed or independently verified by StayJabalpur.",
+        "This payment was made to the host and was not processed or independently verified by Stay.",
     )
     return RedirectResponse("/host", status_code=303)
 
@@ -824,7 +824,7 @@ def report_direct_refund(
         booking.guest.email,
         f"Host reported a refund for {booking.listing.title}",
         f"The host reported refunding {booking.currency} {receipt.amount_cents / 100:.2f} directly for booking #{booking.id}. "
-        "StayJabalpur did not process or independently verify this refund.",
+        "Stay did not process or independently verify this refund.",
     )
     return RedirectResponse("/host", status_code=303)
 
@@ -867,7 +867,7 @@ def host_cancel_booking(
         booking.guest.email,
         f"Booking cancelled by host: {booking.listing.title}",
         f"The host cancelled booking #{booking.id}. Any money you paid directly to the host must be handled by the host under the displayed cancellation policy. "
-        "StayJabalpur did not collect or refund payment.",
+        "Stay did not collect or refund payment.",
     )
     return RedirectResponse("/host", status_code=303)
 
