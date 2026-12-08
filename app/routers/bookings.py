@@ -42,6 +42,15 @@ def create_booking(
     listing = db.query(Listing).filter(Listing.id == listing_id, Listing.status == "active").first()
     if not listing:
         raise HTTPException(status_code=404, detail="Listing not found.")
+    if not settings.city_bookings_enabled(listing.city):
+        message = (
+            f"Booking requests for {listing.city} are not enabled yet. "
+            "Local tax, fee, and short-term rental requirements must be configured first."
+        )
+        return RedirectResponse(
+            f"/listings/{listing_id}?city={quote_plus(listing.city)}&error={quote_plus(message)}",
+            status_code=303,
+        )
     if listing.host_id == user.id:
         return RedirectResponse(
             f"/listings/{listing_id}?error={quote_plus('You cannot book your own listing.')}",
