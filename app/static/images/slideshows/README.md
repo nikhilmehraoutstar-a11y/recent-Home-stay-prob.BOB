@@ -1,31 +1,16 @@
-# City hero slideshow image assets
+# StayJabalpur city hero slideshow assets
 
-The slideshow templates reference the following **replacement placeholder paths**.
-The image files are not included yet, so add licensed images at these exact paths
-(or update the `src` / `data-src` values in `app/templates/index.html`).
+The All Cities and Jabalpur hero slideshows now share two optimized WebP backgrounds:
 
-## All Cities
+- `/static/images/slideshows/stayjabalpur-hero-01.webp`
+- `/static/images/slideshows/stayjabalpur-hero-02.webp`
 
-- `/static/images/slideshows/all-cities-royal-palace-01.webp`
-- `/static/images/slideshows/all-cities-heritage-haveli-02.webp`
-- `/static/images/slideshows/all-cities-luxury-resort-03.webp`
+Add both files to this folder before deploying the change. The downloadable asset bundle contains the exact folder structure.
 
-## Jabalpur
+## Image notes
 
-- `/static/images/slideshows/jabalpur-palace-01.webp`
-- `/static/images/slideshows/jabalpur-heritage-haveli-02.webp`
-- `/static/images/slideshows/jabalpur-luxury-resort-03.webp`
-
-## Image and licensing checklist
-
-- Source original photographs from Unsplash, Pexels, or another source whose current
-  license explicitly permits the intended commercial website use.
-- Record the original source page URL, creator/photographer, license name, and download
-  date for every image before launch. A direct image URL alone is not proof of license.
-- Prefer landscape images around 2000 px wide, exported as WebP (or AVIF where your
-  deployment/browser support workflow is ready). Aim for an optimized file size.
-- Keep the original license/attribution requirements, if any, with your project records.
-- Do not use hotel brand logos, watermarked images, or photos whose usage rights are unclear.
-
-The first slide is requested eagerly; the remaining slides use `data-src` and are loaded
-when they are first needed. The browser then caches them for subsequent cycles.
+- Landscape WebP, optimized for use as full-bleed hero backgrounds.
+- Both images are generated illustrative luxury Indian heritage-stay scenes, not documentary photographs of a specific real hotel or Jabalpur landmark.
+- The compositions use deep green negative space on the left to support the existing white headline overlay.
+- The slideshow advances every five seconds, crossfades, and respects reduced-motion settings.
+- First image loads eagerly; second loads on demand. Both have the existing site placeholder as an error fallback.
