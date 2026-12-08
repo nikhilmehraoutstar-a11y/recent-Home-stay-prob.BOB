@@ -169,7 +169,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!modal) return;
     lastFocusedTrigger = trigger;
     if (modalTitle) modalTitle.textContent = trigger.getAttribute("data-modal-title") || "";
-    if (modalBadge) modalBadge.textContent = trigger.getAttribute("data-modal-badge") || "Jabalpur";
+    if (modalBadge) modalBadge.textContent = trigger.getAttribute("data-modal-badge") || "All Cities";
     if (modalImg) {
       modalImg.src = trigger.getAttribute("data-modal-img") || "";
       modalImg.alt = trigger.getAttribute("data-modal-title") || "Stay preview";
