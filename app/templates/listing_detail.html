@@ -14,7 +14,6 @@
     "@type": "PostalAddress",
     {% if exact_location_allowed %}"streetAddress": {{ location_address|tojson }},{% endif %}
     "addressLocality": {{ public_listing_city|tojson }},
-    "addressRegion": {{ settings.city_config.get('region_or_state', '')|tojson }},
     "addressCountry": {{ settings.city_config.get('country_code', 'IN')|tojson }}
   },
   "priceRange": {{ format_money(listing.price_per_night_cents)|tojson }}
