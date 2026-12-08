@@ -308,7 +308,7 @@ def create_listing(
         else:
             db.add(ListingPhoto(
                 listing_id=listing.id,
-                url="/static/images/jabalpur/hero-bhedaghat.jpg",
+                url="/static/images/stay-placeholder.svg",
                 sort_order=0,
             ))
         db.commit()
