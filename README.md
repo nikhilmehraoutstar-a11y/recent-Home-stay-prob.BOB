@@ -82,7 +82,7 @@ Copy `.env.example` to `.env` and update:
    - A host must select and confirm the map pin before a listing is included in public search maps. Existing listings stay unconfirmed after migration until their host verifies the location. Public map pins are rounded to neighbourhood-scale coordinates; the street address and exact pin are returned only to the host and a guest with a confirmed or completed booking.
 5. **Listing photo storage (`.env`):**
    - `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, and `CLOUDINARY_API_SECRET` enable server-side photo uploads. Keep the API secret in your local `.env` or your hosting provider's secret settings; never commit it.
-   - `CLOUDINARY_FOLDER` optionally selects the Cloudinary folder (defaults to `stayjabalpur/listing-photos`).
+   - `CLOUDINARY_FOLDER` optionally selects the Cloudinary folder (defaults to `stay/listing-photos`).
    - If photo uploads are used, apply `migrations/001_add_listing_photo_public_id.sql` to the database before deploying the updated app. The migration only adds a nullable column and preserves existing rows. It is not run automatically by the app.
    - The location migration is applied with `.venv/bin/python -m migrations.runner`. It checks the current schema and can be run repeatedly on SQLite or PostgreSQL; existing rows are preserved and receive `location_confirmed=false` only when the column is first added. It is not run at app startup. Back up the target database and verify its URL before running this command. The SQL file documents the runner rather than being executed directly.
 
