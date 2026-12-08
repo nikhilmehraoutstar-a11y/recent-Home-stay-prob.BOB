@@ -145,7 +145,7 @@ def create_booking(
         user.email,
         f"Booking request received for {listing.title}",
         f"Your request for {booking.check_in} to {booking.check_out} was sent to the host. "
-        "No payment has been collected by StayJabalpur.",
+        "No payment has been collected by Stay.",
     )
     return RedirectResponse(f"/bookings?requested={booking.id}", status_code=303)
 
@@ -400,7 +400,7 @@ def cancel_booking(
         notification = (
             "Any money paid directly to you must be handled by you under the cancellation policy."
             if booking.payment_flow == "host_direct"
-            else "StayJabalpur did not issue a refund through this cancellation action; the historical payment record was preserved."
+            else "Stay did not issue a refund through this cancellation action; the historical payment record was preserved."
         )
         send_email(
             booking.listing.host.email,
