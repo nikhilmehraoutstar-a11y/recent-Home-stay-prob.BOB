@@ -42,7 +42,7 @@
   <header id="site-header" class="sj-header {% block header_class %}bg-[#10211e]/95 border-b border-white/10 backdrop-blur-md sticky top-0{% endblock %} text-white z-40">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
       <div class="flex items-center gap-2.5 px-1.5 py-1 rounded-lg">
-        <a href="/" class="sj-tappable sj-display text-lg sm:text-xl tracking-tight text-white hover:text-[#d9eee5] transition-colors">Stay</a>
+        <a href="/?city={{ selected_city|urlencode }}" class="sj-tappable sj-display text-lg sm:text-xl tracking-tight text-white hover:text-[#d9eee5] transition-colors">Stay</a>
         <form method="get" action="/" class="inline-flex items-center">
           <label for="header-city-select" class="sr-only">Choose a city</label>
           <select id="header-city-select" name="city" aria-label="Choose a city"
@@ -58,7 +58,7 @@
 
       <!-- Desktop Navigation -->
       <nav aria-label="Main navigation" class="hidden md:flex items-center gap-5 text-sm font-medium text-white/90">
-        <a href="/#explore-stays" class="sj-tappable px-2 py-1 rounded-md hover:text-[#d9eee5] transition-colors">Explore</a>
+        <a href="/?city={{ selected_city|urlencode }}#explore-stays" class="sj-tappable px-2 py-1 rounded-md hover:text-[#d9eee5] transition-colors">Explore</a>
         {% if user %}
           <a href="/bookings" class="sj-tappable px-2 py-1 rounded-md hover:text-[#d9eee5] transition-colors">Trips</a>
           <a href="/messages" class="sj-tappable px-2 py-1 rounded-md hover:text-[#d9eee5] transition-colors flex items-center gap-1.5">
@@ -102,7 +102,7 @@
     <!-- Animated Mobile Navigation Drawer -->
     <div id="mobile-menu-drawer" aria-hidden="true" class="sj-mobile-drawer md:hidden bg-[#10211e]/95 backdrop-blur-md border-t border-white/10 px-4">
       <nav aria-label="Mobile navigation" class="flex flex-col gap-2 py-4 text-sm font-medium text-white/90">
-        <a href="/#explore-stays" class="sj-tappable py-2 px-2 rounded-lg hover:bg-white/10 hover:text-[#d9eee5]">Explore Stays</a>
+        <a href="/?city={{ selected_city|urlencode }}#explore-stays" class="sj-tappable py-2 px-2 rounded-lg hover:bg-white/10 hover:text-[#d9eee5]">Explore Stays</a>
         {% if user %}
           <a href="/bookings" class="sj-tappable py-2 px-2 rounded-lg hover:bg-white/10 hover:text-[#d9eee5]">Trips</a>
           <a href="/messages" class="sj-tappable py-2 px-2 rounded-lg hover:bg-white/10 hover:text-[#d9eee5] flex items-center justify-between">
@@ -139,7 +139,7 @@
   <footer class="bg-[#10211e] text-white/80 border-t border-white/10 mt-12">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 text-xs grid grid-cols-1 md:grid-cols-[1fr_auto_1.2fr] gap-6 items-start">
       <div>
-        <span class="sj-display text-sm text-white">{{ settings.app_name }}</span>
+        <span class="sj-display text-sm text-white">Stay</span>
         <span class="ml-2 text-[#d9eee5]">· {{ selected_city if selected_city else 'All Cities' }} ({{ settings.currency }})</span>
       </div>
       <div class="flex flex-col gap-2 text-white/85">
