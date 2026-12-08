@@ -702,6 +702,8 @@ document.addEventListener("DOMContentLoaded", () => {
         delete slide.dataset.src;
       }
     };
+    // Start loading the first image only after the error fallback listener is ready.
+    if (slides[activeIndex]) prepareSlide(slides[activeIndex]);
 
     const showSlide = (nextIndex) => {
       if (!slides.length) return;
