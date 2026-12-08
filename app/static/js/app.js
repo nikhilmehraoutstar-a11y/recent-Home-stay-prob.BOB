@@ -671,4 +671,85 @@ document.addEventListener("DOMContentLoaded", () => {
       await renderOpenStreetMap();
     })();
   }
+
+
+  // City hero slideshows (All Cities and Jabalpur only).
+  // Timers run only while the hero is visible and the tab is foregrounded.
+  const heroSlideshow = document.querySelector("[data-hero-slideshow]");
+  if (heroSlideshow) {
+    const slides = Array.from(heroSlideshow.querySelectorAll("[data-hero-slide]"));
+    const slideInterval = 5000;
+    let activeIndex = Math.max(0, slides.findIndex((slide) => slide.classList.contains("is-active")));
+    let timerId = null;
+    let heroIsVisible = false;
+    const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const supportsObserver = "IntersectionObserver" in window;
+
+    const prepareSlide = (slide) => {
+      if (slide.dataset.src && !slide.getAttribute("src")) {
+        slide.setAttribute("src", slide.dataset.src);
+        delete slide.dataset.src;
+      }
+    };
+
+    const showSlide = (nextIndex) => {
+      if (!slides.length) return;
+      const next = slides[nextIndex];
+      prepareSlide(next);
+      slides.forEach((slide, index) => {
+        slide.classList.toggle("is-active", index === nextIndex);
+      });
+      activeIndex = nextIndex;
+    };
+
+    const stopSlideshow = () => {
+      if (timerId !== null) {
+        window.clearInterval(timerId);
+        timerId = null;
+      }
+    };
+
+    const startSlideshow = () => {
+      stopSlideshow();
+      if (motionPreference.matches || !heroIsVisible || document.hidden || slides.length < 2) return;
+      timerId = window.setInterval(() => {
+        showSlide((activeIndex + 1) % slides.length);
+      }, slideInterval);
+    };
+
+    if (supportsObserver) {
+      const heroObserver = new IntersectionObserver((entries) => {
+        heroIsVisible = Boolean(entries[0]?.isIntersecting);
+        if (heroIsVisible) startSlideshow();
+        else stopSlideshow();
+      }, { threshold: 0.08 });
+      heroObserver.observe(heroSlideshow);
+    } else {
+      heroIsVisible = true;
+      startSlideshow();
+    }
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) stopSlideshow();
+      else startSlideshow();
+    });
+
+    const onMotionPreferenceChange = () => {
+      if (motionPreference.matches) {
+        stopSlideshow();
+        showSlide(0);
+      } else {
+        startSlideshow();
+      }
+    };
+    if (typeof motionPreference.addEventListener === "function") {
+      motionPreference.addEventListener("change", onMotionPreferenceChange);
+    } else if (typeof motionPreference.addListener === "function") {
+      motionPreference.addListener(onMotionPreferenceChange);
+    }
+
+    if (motionPreference.matches) showSlide(0);
+    else if (!supportsObserver) startSlideshow();
+  }
+
 });
