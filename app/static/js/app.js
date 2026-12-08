@@ -685,6 +685,17 @@ document.addEventListener("DOMContentLoaded", () => {
     const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
     const supportsObserver = "IntersectionObserver" in window;
 
+    // Keep the hero visually intact while placeholder files are being replaced.
+    heroSlideshow.addEventListener("error", (event) => {
+      const image = event.target;
+      if (!(image instanceof HTMLImageElement)) return;
+      const fallback = image.dataset.fallbackSrc;
+      if (fallback && image.getAttribute("src") !== fallback) {
+        delete image.dataset.src;
+        image.setAttribute("src", fallback);
+      }
+    }, true);
+
     const prepareSlide = (slide) => {
       if (slide.dataset.src && !slide.getAttribute("src")) {
         slide.setAttribute("src", slide.dataset.src);
