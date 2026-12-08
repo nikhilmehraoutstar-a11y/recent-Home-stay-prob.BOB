@@ -13,8 +13,8 @@
     <p class="mt-2 text-xs text-gray-600">Request expired automatically{% if b.expired_at %} · {{ b.expired_at.strftime('%b %d, %Y %H:%M UTC') }}{% endif %}.</p>
   {% endif %}
   {% if b.payment_flow == 'host_direct' %}
-    <p class="mt-2 text-xs text-gray-600">Any payment or refund is handled directly between guest and host. StayJabalpur does not collect or verify it.</p>
-    {% if b.payment_status == 'reported_received_by_host' %}<p class="mt-1 text-xs font-medium text-amber-800">The host reports receiving payment; StayJabalpur has not verified it.</p>{% endif %}
-    {% if b.payment_status == 'reported_refunded_by_host' %}<p class="mt-1 text-xs font-medium text-amber-800">The host reports issuing a direct refund; StayJabalpur did not process or verify it.</p>{% endif %}
+    <p class="mt-2 text-xs text-gray-600">Any payment or refund is handled directly between guest and host. Stay does not collect or verify it.</p>
+    {% if b.payment_status == 'reported_received_by_host' %}<p class="mt-1 text-xs font-medium text-amber-800">The host reports receiving payment; Stay has not verified it.</p>{% endif %}
+    {% if b.payment_status == 'reported_refunded_by_host' %}<p class="mt-1 text-xs font-medium text-amber-800">The host reports issuing a direct refund; Stay did not process or verify it.</p>{% endif %}
   {% endif %}
 </div>
