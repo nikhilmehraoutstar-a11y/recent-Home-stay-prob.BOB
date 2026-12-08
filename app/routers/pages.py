@@ -21,13 +21,18 @@ from app.templating import get_active_cities, render
 router = APIRouter()
 
 
-def _public_text(value: str, exact_address: str, latitude=None, longitude=None) -> str:
+def _public_text(value: str, exact_address: str, latitude=None, longitude=None, city: str = "") -> str:
     """Remove saved address fragments and exact coordinate strings from public text."""
     public_value = value or ""
     if exact_address:
         address_parts = [exact_address.strip()]
-        address_parts.extend(part.strip() for part in exact_address.split(",") if part.strip())
-        # This also catches descriptions that omit a city or postal suffix.
+        # Street, building and neighbourhood fragments are private, but the
+        # city itself is public marketplace context and must remain visible.
+        address_parts.extend(
+            part.strip()
+            for part in exact_address.split(",")
+            if part.strip() and part.strip().casefold() != (city or "").strip().casefold()
+        )
         for part in sorted(set(address_parts), key=len, reverse=True):
             if len(part) >= 4:
                 public_value = re.sub(re.escape(part), "neighbourhood location", public_value, flags=re.IGNORECASE)
@@ -57,8 +62,8 @@ def _public_map_listing(listing: Listing, selected_city: str = "") -> Optional[d
     latitude, longitude = approximate_coordinates(listing.latitude, listing.longitude)
     return {
         "id": listing.id,
-        "title": _public_text(listing.title, listing.address, listing.latitude, listing.longitude),
-        "area": _public_text(listing.neighborhood or listing.city, listing.address, listing.latitude, listing.longitude),
+        "title": _public_text(listing.title, listing.address, listing.latitude, listing.longitude, city=listing.city),
+        "area": _public_text(listing.neighborhood or listing.city, listing.address, listing.latitude, listing.longitude, city=listing.city),
         "latitude": latitude,
         "longitude": longitude,
         "photo": listing.primary_photo_url,
@@ -155,9 +160,9 @@ def home(
             "public_map_listings": [item for listing in listings if (item := _public_map_listing(listing, selected_city))],
             "public_listing_fields": {
                 listing.id: {
-                    "title": _public_text(listing.title, listing.address, listing.latitude, listing.longitude),
-                    "description": _public_text(listing.description, listing.address, listing.latitude, listing.longitude),
-                    "area": _public_text(listing.neighborhood or listing.city, listing.address, listing.latitude, listing.longitude),
+                    "title": _public_text(listing.title, listing.address, listing.latitude, listing.longitude, city=listing.city),
+                    "description": _public_text(listing.description, listing.address, listing.latitude, listing.longitude, city=listing.city),
+                    "area": _public_text(listing.neighborhood or listing.city, listing.address, listing.latitude, listing.longitude, city=listing.city),
                 }
                 for listing in listings
             },
@@ -223,13 +228,13 @@ def listing_detail(
     public_listing_city = (
         listing.city
         if exact_location_allowed
-        else _public_text(listing.city, listing.address, listing.latitude, listing.longitude)
+        else _public_text(listing.city, listing.address, listing.latitude, listing.longitude, city=listing.city)
     )
     public_review_comments = {
         review.id: (
             review.comment
             if exact_location_allowed
-            else _public_text(review.comment, listing.address, listing.latitude, listing.longitude)
+            else _public_text(review.comment, listing.address, listing.latitude, listing.longitude, city=listing.city)
         )
         for review in listing.reviews
     }
@@ -286,10 +291,10 @@ def listing_detail(
             "public_listing_area": (
                 listing.neighborhood or listing.city
                 if exact_location_allowed
-                    else _public_text(listing.neighborhood or listing.city, listing.address, listing.latitude, listing.longitude)
+                    else _public_text(listing.neighborhood or listing.city, listing.address, listing.latitude, listing.longitude, city=listing.city)
             ),
-            "public_listing_title": listing.title if exact_location_allowed else _public_text(listing.title, listing.address, listing.latitude, listing.longitude),
-            "public_listing_description": listing.description if exact_location_allowed else _public_text(listing.description, listing.address, listing.latitude, listing.longitude),
+            "public_listing_title": listing.title if exact_location_allowed else _public_text(listing.title, listing.address, listing.latitude, listing.longitude, city=listing.city),
+            "public_listing_description": listing.description if exact_location_allowed else _public_text(listing.description, listing.address, listing.latitude, listing.longitude, city=listing.city),
             "public_listing_city": public_listing_city,
             "public_review_comments": public_review_comments,
             "map_latitude": map_latitude,
