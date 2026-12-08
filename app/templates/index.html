@@ -109,7 +109,7 @@
         "img": "/static/images/jabalpur/gwarighat-evening.jpg"
       }
     ] %}
-    {% set curated_places = curated_places if selected_city == "Jabalpur" else [] %}
+    {% set curated_places = curated_places if selected_city == "Jabalpur" or (not selected_city and available_cities|length == 1 and available_cities[0] == "Jabalpur") else [] %}
 
     <div class="sj-showcase-grid">
       <!-- Top Row: 4 Cards (Live stays first, then Jabalpur landmarks) -->
