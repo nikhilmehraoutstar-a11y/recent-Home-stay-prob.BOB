@@ -151,6 +151,14 @@ class Settings:
     def cloudinary_is_configured(self) -> bool:
         return bool(self.cloudinary_cloud_name and self.cloudinary_api_key and self.cloudinary_api_secret)
 
+    def city_bookings_enabled(self, city: str) -> bool:
+        """Only enable booking where this single-city config is verified.
+
+        The current tax and compliance rules in city_config.json belong to
+        settings.city_name. A new listing city must not inherit them silently.
+        """
+        return bool(city and city.strip().casefold() == self.city_name.casefold())
+
     @property
     def currency(self) -> str:
         return self.city_config.get("currency", "USD")
