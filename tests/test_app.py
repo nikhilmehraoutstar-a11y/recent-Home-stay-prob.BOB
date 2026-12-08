@@ -251,6 +251,10 @@ def test_city_selector_lists_active_listing_cities_and_filters(client: TestClien
     assert "Sunlit Cedar Loft" in all_cities_page.text
     assert '<option value="" selected>All Cities</option>' in all_cities_page.text
 
+    all_city_detail = client.get(f"/listings/{indore_listing_id}")
+    assert all_city_detail.status_code == 200
+    assert '<option value="" selected>All Cities</option>' in all_city_detail.text
+
     check_in = (date.today() + timedelta(days=30)).isoformat()
     check_out = (date.today() + timedelta(days=32)).isoformat()
     detail = client.get(
