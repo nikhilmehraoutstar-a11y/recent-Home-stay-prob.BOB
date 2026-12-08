@@ -211,27 +211,27 @@ def test_city_selector_lists_active_listing_cities_and_filters(client: TestClien
     try:
         host = session.query(User).filter_by(email="host@staylocal.test").one()
         indore_listing = Listing(
-                host_id=host.id,
-                title="Indore Garden Apartment",
-                description="A quiet apartment in Indore.",
-                property_type="entire_place",
-                address="Scheme 54, Indore",
-                neighborhood="Vijay Nagar",
-                city="Indore",
-                latitude=22.7196,
-                longitude=75.8577,
-                location_confirmed=False,
-                max_guests=3,
-                bedrooms=2,
-                beds=2,
-                bathrooms=1.0,
-                price_per_night_cents=220000,
-                cleaning_fee_cents=0,
-                amenities="[]",
-                str_permit_number="",
-                instant_book=False,
-                status="active",
-            )
+            host_id=host.id,
+            title="Indore Garden Apartment",
+            description="A quiet apartment in Indore.",
+            property_type="entire_place",
+            address="Scheme 54, Indore",
+            neighborhood="Vijay Nagar",
+            city="Indore",
+            latitude=22.7196,
+            longitude=75.8577,
+            location_confirmed=False,
+            max_guests=3,
+            bedrooms=2,
+            beds=2,
+            bathrooms=1.0,
+            price_per_night_cents=220000,
+            cleaning_fee_cents=0,
+            amenities="[]",
+            str_permit_number="",
+            instant_book=False,
+            status="active",
+        )
         session.add(indore_listing)
         session.commit()
         indore_listing_id = indore_listing.id
