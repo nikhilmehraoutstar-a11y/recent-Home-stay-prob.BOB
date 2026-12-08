@@ -206,6 +206,52 @@ def test_home_and_search(client: TestClient):
     assert "Sunlit Cedar Loft" not in resp_filtered.text
 
 
+def test_city_selector_lists_active_listing_cities_and_filters(client: TestClient):
+    session, dependency = _test_db_session()
+    try:
+        host = session.query(User).filter_by(email="host@staylocal.test").one()
+        session.add(
+            Listing(
+                host_id=host.id,
+                title="Indore Garden Apartment",
+                description="A quiet apartment in Indore.",
+                property_type="entire_place",
+                address="Scheme 54, Indore",
+                neighborhood="Vijay Nagar",
+                city="Indore",
+                latitude=22.7196,
+                longitude=75.8577,
+                location_confirmed=False,
+                max_guests=3,
+                bedrooms=2,
+                beds=2,
+                bathrooms=1.0,
+                price_per_night_cents=220000,
+                cleaning_fee_cents=0,
+                amenities="[]",
+                str_permit_number="",
+                instant_book=False,
+                status="active",
+            )
+        )
+        session.commit()
+    finally:
+        _close_test_db_session(session, dependency)
+
+    indore_page = client.get("/?city=Indore")
+    assert indore_page.status_code == 200
+    assert "Indore Garden Apartment" in indore_page.text
+    assert "Sunlit Cedar Loft" not in indore_page.text
+    assert '<option value="Indore" selected>Indore</option>' in indore_page.text
+    assert "All Cities" in indore_page.text
+
+    all_cities_page = client.get("/?city=")
+    assert all_cities_page.status_code == 200
+    assert "Indore Garden Apartment" in all_cities_page.text
+    assert "Sunlit Cedar Loft" in all_cities_page.text
+    assert '<option value="" selected>All Cities</option>' in all_cities_page.text
+
+
 def test_live_endpoint_succeeds_without_database_access(client: TestClient):
     previous = app.dependency_overrides[get_db]
 
