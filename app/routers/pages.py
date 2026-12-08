@@ -15,7 +15,7 @@ from app.models import Booking, BlockedDate, Listing, Review, User
 from app.services.availability import is_listing_available
 from app.services.location import approximate_coordinates, is_known_fallback, valid_coordinates
 from app.services.pricing import calculate_booking_price, format_money
-from app.templating import render
+from app.templating import get_active_cities, render
 
 router = APIRouter()
 
@@ -43,7 +43,7 @@ def _public_text(value: str, exact_address: str, latitude=None, longitude=None) 
     return public_value
 
 
-def _public_map_listing(listing: Listing) -> Optional[dict]:
+def _public_map_listing(listing: Listing, selected_city: str = "") -> Optional[dict]:
     """Build a map payload that contains no exact coordinate or street address."""
     if not listing.location_confirmed or not valid_coordinates(listing.latitude, listing.longitude):
         return None
@@ -62,7 +62,7 @@ def _public_map_listing(listing: Listing) -> Optional[dict]:
         "longitude": longitude,
         "photo": listing.primary_photo_url,
         "price": format_money(listing.price_per_night_cents),
-        "href": f"/listings/{listing.id}",
+        "href": f"/listings/{listing.id}" + (f"?city={selected_city}" if selected_city else ""),
     }
 
 
@@ -79,6 +79,7 @@ def _parse_date(val: Optional[str]) -> Optional[date]:
 def home(
     request: Request,
     q: str = Query("", alias="q"),
+    city: Optional[str] = Query(None, max_length=120),
     check_in: Optional[str] = Query(None),
     check_out: Optional[str] = Query(None),
     guests: int = Query(1, ge=1, le=20),
@@ -87,11 +88,21 @@ def home(
     user: Optional[User] = Depends(get_current_user_optional),
     db: Session = Depends(get_db),
 ):
+    available_cities = get_active_cities(db)
+    requested_city = (city or "").strip()
+    selected_city = next(
+        (name for name in available_cities if name.casefold() == requested_city.casefold()),
+        "",
+    )
+
     query = (
         db.query(Listing)
         .options(joinedload(Listing.photos), joinedload(Listing.reviews))
         .filter(Listing.status == "active", Listing.max_guests >= guests)
     )
+
+    if selected_city:
+        query = query.filter(Listing.city == selected_city)
 
     if q.strip():
         term = f"%{q.strip()}%"
@@ -132,8 +143,10 @@ def home(
             "guests": guests,
             "property_type": property_type,
             "max_price": max_price or "",
+            "selected_city": selected_city,
+            "available_cities": available_cities,
             "date_error": date_error,
-            "public_map_listings": [item for listing in listings if (item := _public_map_listing(listing))],
+            "public_map_listings": [item for listing in listings if (item := _public_map_listing(listing, selected_city))],
             "public_listing_fields": {
                 listing.id: {
                     "title": _public_text(listing.title, listing.address, listing.latitude, listing.longitude),
