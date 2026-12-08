@@ -35,7 +35,7 @@ def _normalize_database_url(url: str) -> str:
 
 @dataclass
 class Settings:
-    app_name: str = os.getenv("APP_NAME", "Stay Local")
+    app_name: str = os.getenv("APP_NAME", "Stay")
     base_url: str = os.getenv("BASE_URL", "http://127.0.0.1:8000").rstrip("/")
     secret_key: str = os.getenv("SECRET_KEY", "dev-insecure-secret-change-in-production")
     environment: str = os.getenv("ENVIRONMENT", "development")
