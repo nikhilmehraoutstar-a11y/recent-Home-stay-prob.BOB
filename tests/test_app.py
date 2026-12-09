@@ -170,6 +170,9 @@ def test_home_and_search(client: TestClient):
     assert "sj-editorial" in resp.text
     assert "data-scroll-reveal" in resp.text
     assert "sj-modal" in resp.text
+    assert "data-homepage-slideshow" in resp.text
+    assert "data-slideshow-viewport" in resp.text
+    assert 'id="sj-slideshow-style"' in resp.text
     assert 'id="hero-search-form"' in resp.text
     assert 'name="check_in"' in resp.text and 'name="check_out"' in resp.text
     assert 'name="guests"' in resp.text and 'name="property_type"' in resp.text
@@ -180,8 +183,13 @@ def test_home_and_search(client: TestClient):
     for asset in (
         "/static/css/app.css",
         "/static/js/app.js",
-        "/static/images/hero/cabin-mist-desktop.webp",
-        "/static/images/hero/cabin-mist-mobile.webp",
+        "/static/js/homepage-slideshow.js",
+        "/static/images/hero-slideshow/slide-01.webp",
+        "/static/images/hero-slideshow/slide-02.webp",
+        "/static/images/hero-slideshow/slide-03.webp",
+        "/static/images/hero-slideshow/slide-04.webp",
+        "/static/images/hero-slideshow/slide-05.webp",
+        "/static/images/hero-slideshow/slide-06.webp",
         "/static/images/jabalpur/hero-bhedaghat.jpg",
         "/static/images/jabalpur/narmada-valley.jpg",
         "/static/images/jabalpur/dhuandhar-falls.jpg",

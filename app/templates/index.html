@@ -3,12 +3,18 @@
 {% block header_class %}sj-header--overlay{% endblock %}
 
 {% block full_bleed_top %}
-<!-- 1. Framed, full-screen hero inspired by the supplied cabin reference. -->
-<section class="sj-hero" aria-labelledby="hero-title">
-  <picture class="sj-hero-picture" aria-hidden="true">
-    <source media="(max-width: 767px)" srcset="/static/images/hero/cabin-mist-mobile.webp" />
-    <img class="sj-hero-bg" src="/static/images/hero/cabin-mist-desktop.webp" alt="" fetchpriority="high" decoding="async" />
-  </picture>
+<!-- Accessible, responsive homepage slideshow integrated with the existing search experience. -->
+<section class="sj-hero sj-hero--slideshow"
+         id="sj-home-slideshow"
+         data-homepage-slideshow
+         data-style="hero"
+         role="region"
+         aria-roledescription="carousel"
+         aria-labelledby="hero-title"
+         tabindex="0">
+  <div class="sj-hero-slideshow-viewport" data-slideshow-viewport aria-hidden="true">
+    <div class="sj-hero-slideshow-track" data-slideshow-track></div>
+  </div>
   <div class="sj-hero-scrim" aria-hidden="true"></div>
   <div class="sj-hero-frame" aria-hidden="true"></div>
 
@@ -80,8 +86,30 @@
     </aside>
   </div>
 
-  <p class="sj-hero-footnote"><span>Stay local</span> · Rooms, homes and guesthouses chosen for the way you travel.</p>
+  <div class="sj-hero-slideshow-controls" aria-label="Featured stay slideshow controls">
+    <div class="sj-hero-slideshow-style">
+      <label for="sj-slideshow-style">Slideshow style</label>
+      <select id="sj-slideshow-style" data-slideshow-style>
+        <option value="hero">Full-width hero</option>
+        <option value="carousel">Horizontal carousel</option>
+        <option value="kenburns">Fade + pan &amp; zoom</option>
+      </select>
+    </div>
+    <div class="sj-hero-slideshow-controls__main">
+      <div class="sj-hero-slideshow-buttons">
+        <button type="button" data-slideshow-previous aria-label="Previous image" class="sj-hero-slideshow-button">←</button>
+        <button type="button" data-slideshow-next aria-label="Next image" class="sj-hero-slideshow-button">→</button>
+        <button type="button" data-slideshow-pause aria-label="Pause slideshow" aria-pressed="false" class="sj-hero-slideshow-button sj-hero-slideshow-pause">Ⅱ</button>
+      </div>
+      <div class="sj-hero-slideshow-indicators" data-slideshow-indicators aria-label="Choose slideshow image"></div>
+      <output class="sj-hero-slideshow-counter" data-slideshow-counter aria-live="polite">01 / 06</output>
+    </div>
+  </div>
+  <p class="sj-hero-slideshow-status" data-slideshow-status role="status" aria-live="polite"></p>
+
+<p class="sj-hero-footnote"><span>Stay local</span> · Rooms, homes and guesthouses chosen for the way you travel.</p>
 </section>
+<script src="/static/js/homepage-slideshow.js?v=homepage-slideshow-1" defer></script>
 
 <!-- 2. Mint and emerald editorial showcase -->
 <section class="sj-editorial py-16 sm:py-24" aria-label="Curated local places and stays">
