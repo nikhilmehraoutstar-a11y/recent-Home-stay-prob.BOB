@@ -1172,8 +1172,14 @@ footer .sj-display { font-size: 24px !important; }
   object-fit: cover;
   object-position: center 52%;
   filter: none;
-  transform: none !important;
-  animation: none !important;
+  transform: scale(1);
+  transform-origin: center center;
+  animation: sjHeroSlowZoom 42s ease-in-out infinite alternate;
+  will-change: transform;
+}
+@keyframes sjHeroSlowZoom {
+  from { transform: scale(1); }
+  to { transform: scale(1.08); }
 }
 .sj-hero::before { display: none; animation: none !important; }
 .sj-hero-scrim {
