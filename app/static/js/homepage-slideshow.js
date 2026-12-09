@@ -2,7 +2,6 @@
    Change the image paths, style, and interval here.
    intervalMs: 5000 means the next image appears every five seconds.
    Styles: "hero", "carousel", or "kenburns".
-   Replace every [REPLACE ALT] value with a final image description.
    ============================================================================ */
 const SJ_HOMEPAGE_SLIDESHOW_CONFIG = {
   style: "hero",
@@ -12,32 +11,32 @@ const SJ_HOMEPAGE_SLIDESHOW_CONFIG = {
     {
       src: "/static/images/hero-slideshow/slide-01.webp",
       filename: "sasha-kaunas-67-sOi7mVIk-unsplash.jpg",
-      alt: "REPLACE ALT: bright bedroom with a white bed and timber-framed windows"
+      alt: "Bright bedroom with a timber bed beside glass doors opening to greenery"
     },
     {
       src: "/static/images/hero-slideshow/slide-02.webp",
       filename: "valeriia-bugaiova-_pPHgeHz1uk-unsplash.jpg",
-      alt: "REPLACE ALT: resort swimming pool with palm trees at sunset"
+      alt: "Outdoor resort swimming pool surrounded by palm trees and white hotel buildings at dusk"
     },
     {
       src: "/static/images/hero-slideshow/slide-03.webp",
       filename: "hotel-lal-garh-fort-and-palace-8MlIUsU1U1M-unsplash.jpg",
-      alt: "REPLACE ALT: traditional bedroom with carved wooden furniture"
+      alt: "Traditional guest room with carved dark wooden furniture and framed wall art"
     },
     {
       src: "/static/images/hero-slideshow/slide-04.webp",
       filename: "ikshana-productions-PaZxnNKvTNg-unsplash.jpg",
-      alt: "REPLACE ALT: spacious bedroom with dark wood furniture and blue chairs"
+      alt: "Spacious hotel suite with dark wooden furnishings and blue armchairs"
     },
     {
       src: "/static/images/hero-slideshow/slide-05.webp",
       filename: "sasha-kaunas-67-sOi7mVIk-unsplash-duplicate.jpg",
-      alt: "REPLACE ALT: second copy of the bright bedroom with timber-framed windows"
+      alt: "Bright bedroom with a timber bed beside glass doors opening to greenery"
     },
     {
       src: "/static/images/hero-slideshow/slide-06.webp",
       filename: "sirav-talwar-J8Z2XplBLKM-unsplash.jpg",
-      alt: "REPLACE ALT: illuminated hotel pool and courtyard at night"
+      alt: "Illuminated hotel courtyard at night with an ornate entrance, palm trees and blue pool"
     }
   ]
 };
@@ -182,7 +181,7 @@ const SJ_HOMEPAGE_SLIDESHOW_CONFIG = {
         figure.setAttribute("aria-label", "Image " + (originalIndex + 1) + " of " + SJ_HOMEPAGE_SLIDESHOW_CONFIG.images.length);
 
         const image = document.createElement("img");
-        image.alt = item.alt || "REPLACE ALT: " + (item.filename || ("image " + (originalIndex + 1)));
+        image.alt = item.alt || "Accommodation photo " + (originalIndex + 1);
         image.loading = originalIndex < 2 ? "eager" : "lazy";
         image.decoding = "async";
         image.draggable = false;
