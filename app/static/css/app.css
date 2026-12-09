@@ -1174,7 +1174,7 @@ footer .sj-display { font-size: 24px !important; }
   filter: none;
   transform: scale(1);
   transform-origin: center center;
-  animation: sjHeroSlowZoom 42s ease-in-out infinite alternate;
+  animation: sjHeroSlowZoom 30s ease-in-out infinite alternate;
   will-change: transform;
 }
 @keyframes sjHeroSlowZoom {
