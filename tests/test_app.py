@@ -166,15 +166,22 @@ def test_home_and_search(client: TestClient):
     resp = client.get("/")
     assert resp.status_code == 200
     assert resp.headers.get("X-Content-Type-Options") == "nosniff"
-    assert "STAY IN JABALPUR" in resp.text
+    assert "Find your place in" in resp.text
     assert "sj-editorial" in resp.text
     assert "data-scroll-reveal" in resp.text
     assert "sj-modal" in resp.text
+    assert 'id="hero-search-form"' in resp.text
+    assert 'name="check_in"' in resp.text and 'name="check_out"' in resp.text
+    assert 'name="guests"' in resp.text and 'name="property_type"' in resp.text
+    assert 'name="max_price" value=""' not in resp.text
+    assert resp.text.index('id="hero-search-form"') < resp.text.index('id="explore-stays"')
     assert "Sunlit Cedar Loft" in resp.text
 
     for asset in (
         "/static/css/app.css",
         "/static/js/app.js",
+        "/static/images/hero/cabin-mist-desktop.webp",
+        "/static/images/hero/cabin-mist-mobile.webp",
         "/static/images/jabalpur/hero-bhedaghat.jpg",
         "/static/images/jabalpur/narmada-valley.jpg",
         "/static/images/jabalpur/dhuandhar-falls.jpg",

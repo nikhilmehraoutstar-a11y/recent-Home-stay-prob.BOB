@@ -3,72 +3,84 @@
 {% block header_class %}sj-header--overlay{% endblock %}
 
 {% block full_bleed_top %}
-<!-- 1. Full-Bleed Hero Section (Matched to Video Entrance & Layout) -->
-<section class="sj-hero" aria-label="Stay hero">
-  {% if selected_city == "Jabalpur" %}
-  <div class="sj-hero-slideshow" data-hero-slideshow data-city-slideshow="jabalpur" aria-hidden="true">
-    <img class="sj-hero-bg sj-hero-slide is-active" data-hero-slide
-         data-src="/static/images/slideshows/stayjabalpur-hero-01.webp"
-         alt="" data-fallback-src="/static/images/stay-placeholder.svg" fetchpriority="high" decoding="async" />
-    <img class="sj-hero-bg sj-hero-slide" data-hero-slide
-         data-src="/static/images/slideshows/stayjabalpur-hero-02.webp"
-         alt="" data-fallback-src="/static/images/stay-placeholder.svg" loading="lazy" decoding="async" />
-  </div>
-  {% elif not selected_city %}
-  <div class="sj-hero-slideshow" data-hero-slideshow data-city-slideshow="all-cities" aria-hidden="true">
-    <img class="sj-hero-bg sj-hero-slide is-active" data-hero-slide
-         data-src="/static/images/slideshows/stayjabalpur-hero-01.webp"
-         alt="" data-fallback-src="/static/images/stay-placeholder.svg" fetchpriority="high" decoding="async" />
-    <img class="sj-hero-bg sj-hero-slide" data-hero-slide
-         data-src="/static/images/slideshows/stayjabalpur-hero-02.webp"
-         alt="" data-fallback-src="/static/images/stay-placeholder.svg" loading="lazy" decoding="async" />
-  </div>
-  {% else %}
-  <img src="{% if listings %}{{ listings[0].primary_photo_url }}{% else %}/static/images/stay-placeholder.svg{% endif %}"
-       alt="A welcoming place to find your next stay"
-       class="sj-hero-bg" />
-  {% endif %}
+<!-- 1. Framed, full-screen hero inspired by the supplied cabin reference. -->
+<section class="sj-hero" aria-labelledby="hero-title">
+  <picture class="sj-hero-picture" aria-hidden="true">
+    <source media="(max-width: 767px)" srcset="/static/images/hero/cabin-mist-mobile.webp" />
+    <img class="sj-hero-bg" src="/static/images/hero/cabin-mist-desktop.webp" alt="" fetchpriority="high" decoding="async" />
+  </picture>
   <div class="sj-hero-scrim" aria-hidden="true"></div>
+  <div class="sj-hero-frame" aria-hidden="true"></div>
 
-  <div class="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 text-center text-white pt-16 pb-10">
-    <div class="sj-hero-enter sj-hero-kicker" style="animation-delay: 80ms;">
-      Thoughtfully chosen stays · Rooted in local places
+  <div class="sj-hero-content">
+    <div class="sj-hero-intro">
+      <p class="sj-hero-kicker">A local way to stay{% if selected_city %} · {{ selected_city }}{% endif %}</p>
+      <h1 id="hero-title" class="sj-hero-title">
+        {% if selected_city %}Find your place in <span class="sj-hero-title__accent">{{ selected_city }}</span>{% else %}Find a stay worth <span class="sj-hero-title__accent">slowing down for.</span>{% endif %}
+      </h1>
+      <p class="sj-hero-copy">
+        {% if selected_city == "Jabalpur" %}From misty mornings by the Narmada to a quiet night in the city, find a stay that feels like yours.{% else %}Thoughtful local stays, with room to settle in and see a place at your own pace.{% endif %}
+      </p>
+      <div class="sj-hero-links">
+        <a href="#explore-stays" class="sj-hero-text-link">Explore local stays <span aria-hidden="true">↘</span></a>
+        {% if selected_city == "Jabalpur" %}
+        <button type="button"
+                data-open-modal
+                data-modal-title="Explore Jabalpur Heritage &amp; Stays"
+                data-modal-badge="Jabalpur Guide"
+                data-modal-img="/static/images/jabalpur/hero-bhedaghat.jpg"
+                data-modal-price="Explore available stays"
+                data-modal-desc="Discover Bhedaghat, Dhuandhar Falls, Madan Mahal Fort, Balancing Rock, and Gwarighat riverfront."
+                data-modal-href="#explore-stays"
+                data-modal-cta="Browse Available Stays"
+                class="sj-hero-text-link sj-hero-guide">See the city guide</button>
+        {% endif %}
+      </div>
     </div>
-    <h1 class="sj-hero-enter sj-hero-title drop-shadow-md"
-        style="animation-delay: 140ms;">
-      {% if selected_city %}Find your place in <span class="sj-hero-title__accent">{{ selected_city }}</span>{% else %}Find a stay worth <span class="sj-hero-title__accent">remembering.</span>{% endif %}
-    </h1>
 
-    <p class="sj-hero-enter sj-hero-copy"
-       style="animation-delay: 280ms;">
-      {% if selected_city == "Jabalpur" %}{{ t.tagline }} — from the marble cliffs of Bhedaghat to the quiet lanes of Civil Lines and Wright Town.{% else %}Thoughtful places to stay, with a more local way to discover the cities you love.{% endif %}
-    </p>
-
-    <div class="sj-hero-enter sj-hero-actions mt-7 flex flex-wrap items-center justify-center gap-3"
-         style="animation-delay: 420ms;">
-      <a href="#explore-stays"
-         class="btn-olive-glass px-7 py-3 rounded-[10px] text-sm font-semibold tracking-wide">
-        Explore stays
-      </a>
-      {% if selected_city == "Jabalpur" %}
-      <button type="button"
-              data-open-modal
-              data-modal-title="Explore Jabalpur Heritage &amp; Stays"
-              data-modal-badge="Jabalpur Guide"
-              data-modal-img="/static/images/jabalpur/hero-bhedaghat.jpg"
-              data-modal-price="Explore available stays"
-              data-modal-desc="Discover Bhedaghat, Dhuandhar Falls, Madan Mahal Fort, Balancing Rock, and Gwarighat riverfront."
-              data-modal-href="#explore-stays"
-              data-modal-cta="Browse Available Stays"
-              class="sj-tappable px-6 py-3 rounded-[10px] bg-white/12 hover:bg-white/22 border border-white/30 text-white text-sm font-semibold backdrop-blur-sm">
-        City Highlights
-      </button>
-      {% else %}
-      <a href="#explore-stays" class="sj-tappable px-6 py-3 rounded-[10px] bg-white/12 hover:bg-white/22 border border-white/30 text-white text-sm font-semibold backdrop-blur-sm">Explore Stays</a>
-      {% endif %}
-    </div>
-    <p class="sj-hero-note">Rooms <span>•</span> Homes <span>•</span> Guesthouses <span>•</span> Boutique stays</p>
+    <aside class="sj-hero-search-card" aria-labelledby="hero-search-title">
+      <p class="sj-booking-eyebrow">Make yourself at home</p>
+      <h2 id="hero-search-title">Find your next stay</h2>
+      <p class="sj-booking-copy">Search real places, dates, and guest capacity.</p>
+      <form id="hero-search-form" method="get" action="/#explore-stays" class="sj-booking-form">
+        <input type="hidden" name="city" value="{{ selected_city }}" />
+        {% if max_price %}<input type="hidden" name="max_price" value="{{ max_price }}" />{% endif %}
+        <div class="sj-search-field">
+          <label for="search-q">Location</label>
+          <input id="search-q" type="text" name="q" value="{{ q }}" placeholder="{{ t.search_placeholder }}" />
+        </div>
+        <div class="sj-search-dates">
+          <div class="sj-search-field">
+            <label for="search-ci">{{ t.check_in }}</label>
+            <input id="search-ci" type="date" name="check_in" value="{{ check_in }}" />
+          </div>
+          <div class="sj-search-field">
+            <label for="search-co">{{ t.check_out }}</label>
+            <input id="search-co" type="date" name="check_out" value="{{ check_out }}" />
+          </div>
+        </div>
+        <div class="sj-search-options">
+          <div class="sj-search-field">
+            <label for="search-guests">{{ t.guests }}</label>
+            <input id="search-guests" type="number" name="guests" min="1" max="20" value="{{ guests }}" />
+          </div>
+          <div class="sj-search-field">
+            <label for="search-type">Stay type</label>
+            <select id="search-type" name="property_type">
+              <option value="">Any type</option>
+              <option value="entire_place" {% if property_type == 'entire_place' %}selected{% endif %}>Entire place</option>
+              <option value="private_room" {% if property_type == 'private_room' %}selected{% endif %}>Private room</option>
+              <option value="hotel_room" {% if property_type == 'hotel_room' %}selected{% endif %}>Hotel room</option>
+              <option value="guesthouse" {% if property_type == 'guesthouse' %}selected{% endif %}>Guesthouse</option>
+            </select>
+          </div>
+        </div>
+        <button type="submit" class="sj-booking-submit">Show available stays <span aria-hidden="true">→</span></button>
+      </form>
+    </aside>
   </div>
+
+  <p class="sj-hero-footnote"><span>Stay local</span> · Rooms, homes and guesthouses chosen for the way you travel.</p>
 </section>
 
 <!-- 2. Mint and emerald editorial showcase -->
@@ -315,51 +327,13 @@
     <p class="text-sm text-[#52665f] max-w-sm leading-relaxed">Browse rooms, homes, guesthouses and boutique hotel stays for your next visit.</p>
   </div>
 
-  <form method="get" action="/#explore-stays"
-        data-scroll-reveal
-        data-reveal-delay="60"
-        class="sj-search-panel bg-white p-4 sm:p-5 rounded-2xl shadow-sm border border-[#d3e2db] grid grid-cols-1 md:grid-cols-6 gap-3 items-end mb-8">
-    <input type="hidden" name="city" value="{{ selected_city }}" />
-    <div class="md:col-span-2">
-      <label for="search-q" class="block text-xs font-semibold uppercase tracking-wide text-[#52665f] mb-1">Location</label>
-      <input id="search-q" type="text" name="q" value="{{ q }}" placeholder="{{ t.search_placeholder }}"
-             class="w-full border border-[#d3e2db] rounded-xl px-3.5 py-2.5 text-sm bg-[#f9fbf9]" />
-    </div>
-    <div>
-      <label for="search-ci" class="block text-xs font-semibold uppercase tracking-wide text-[#52665f] mb-1">{{ t.check_in }}</label>
-      <input id="search-ci" type="date" name="check_in" value="{{ check_in }}"
-             class="w-full border border-[#d3e2db] rounded-xl px-3 py-2.5 text-sm bg-[#f9fbf9]" />
-    </div>
-    <div>
-      <label for="search-co" class="block text-xs font-semibold uppercase tracking-wide text-[#52665f] mb-1">{{ t.check_out }}</label>
-      <input id="search-co" type="date" name="check_out" value="{{ check_out }}"
-             class="w-full border border-[#d3e2db] rounded-xl px-3 py-2.5 text-sm bg-[#f9fbf9]" />
-    </div>
-    <div>
-      <label for="search-guests" class="block text-xs font-semibold uppercase tracking-wide text-[#52665f] mb-1">{{ t.guests }}</label>
-      <input id="search-guests" type="number" name="guests" min="1" max="20" value="{{ guests }}"
-             class="w-full border border-[#d3e2db] rounded-xl px-3 py-2.5 text-sm bg-[#f9fbf9]" />
-    </div>
-    <div class="flex gap-2">
-      <select name="property_type" aria-label="Property type" class="w-full border border-[#d3e2db] rounded-xl px-2.5 py-2.5 text-sm bg-[#f9fbf9]">
-        <option value="">All types</option>
-        <option value="entire_place" {% if property_type == 'entire_place' %}selected{% endif %}>Entire place</option>
-        <option value="private_room" {% if property_type == 'private_room' %}selected{% endif %}>Private room</option>
-        <option value="hotel_room" {% if property_type == 'hotel_room' %}selected{% endif %}>Hotel room</option>
-        <option value="guesthouse" {% if property_type == 'guesthouse' %}selected{% endif %}>Guesthouse</option>
-      </select>
-      <button type="submit" class="btn-olive px-5 py-2.5 rounded-xl text-sm font-semibold shrink-0">
-        {{ t.search }}
-      </button>
-    </div>
-  </form>
-
   {% if date_error %}
     <div class="mb-6 p-3.5 bg-amber-50 border border-amber-200 text-amber-900 text-sm rounded-xl">{{ date_error }}</div>
   {% endif %}
 
   <div class="flex items-center justify-between gap-4 mb-4">
     <p class="text-sm text-[#52665f]">Choose how you want to explore these stays.</p>
+    <a href="#hero-search-form" class="sj-results-edit-search">Edit search ↑</a>
     <div class="inline-flex rounded-xl border border-[#d3e2db] bg-white p-1" role="group" aria-label="Search results view">
       <button type="button" data-search-view="list" aria-pressed="true" class="px-4 py-2 rounded-lg text-sm font-semibold bg-[#16705f] text-white">List</button>
       <button type="button" data-search-view="map" aria-pressed="false" class="px-4 py-2 rounded-lg text-sm font-semibold text-[#10211e]">Map</button>
