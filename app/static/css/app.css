@@ -1456,3 +1456,245 @@ footer .sj-display { font-size: 24px !important; }
   .sj-portrait-card { transition: none !important; animation: none !important; }
   .sj-hero-bg { transform: none !important; }
 }
+
+
+/* Homepage image slideshow — adapted from the supplied StayJabalpur demo. */
+.sj-hero--slideshow {
+  min-height: 100svh;
+  isolation: isolate;
+}
+.sj-hero-slideshow-viewport {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  overflow: hidden;
+  background: #172820;
+}
+.sj-hero-slideshow-track {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  transform: translateX(0);
+}
+.sj-hero-slide {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 850ms ease;
+}
+.sj-hero-slide.is-active {
+  opacity: 1;
+  pointer-events: auto;
+}
+.sj-hero-slide img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 52%;
+  transform: scale(1);
+}
+.sj-hero--slideshow[data-style="kenburns"] .sj-hero-slide.is-active img {
+  animation: sjHomepageKenBurns 5s ease-in-out both;
+}
+@keyframes sjHomepageKenBurns {
+  from { transform: scale(1) translate3d(0, 0, 0); }
+  to { transform: scale(1.13) translate3d(-1.2%, -.6%, 0); }
+}
+
+/* Carousel mode slides the same full-bleed image track horizontally. */
+.sj-hero--slideshow[data-style="carousel"] .sj-hero-slideshow-track {
+  display: flex;
+  transition: transform 650ms cubic-bezier(.22, .75, .25, 1);
+}
+.sj-hero--slideshow[data-style="carousel"] .sj-hero-slide {
+  position: relative;
+  flex: 0 0 100%;
+  width: 100%;
+  opacity: 1;
+  transition: none;
+}
+.sj-hero--slideshow[data-style="carousel"] .sj-hero-slide img {
+  border-radius: 0;
+}
+
+/* Compact glass controls sit below the existing booking panel. */
+.sj-hero-slideshow-controls {
+  position: absolute;
+  z-index: 6;
+  left: clamp(24px, 5.7vw, 82px);
+  right: clamp(24px, 5.7vw, 82px);
+  bottom: 18px;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 18px;
+  pointer-events: none;
+}
+.sj-hero-slideshow-style,
+.sj-hero-slideshow-controls__main {
+  pointer-events: auto;
+}
+.sj-hero-slideshow-style {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: rgba(255,255,255,.8);
+  font-size: 11px;
+  white-space: nowrap;
+}
+.sj-hero-slideshow-style label {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+.sj-hero-slideshow-style select {
+  max-width: 178px;
+  min-height: 38px;
+  padding: 8px 30px 8px 12px;
+  border: 1px solid rgba(255,255,255,.3);
+  border-radius: 999px;
+  background: rgba(12, 28, 37, .72);
+  color: #fff;
+  color-scheme: dark;
+  font: 500 11px/1.2 var(--sj-font-body);
+  backdrop-filter: blur(12px);
+}
+.sj-hero-slideshow-controls__main {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: auto minmax(80px, 1fr) auto;
+  align-items: center;
+  gap: 14px;
+}
+.sj-hero-slideshow-buttons {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.sj-hero-slideshow-button {
+  display: inline-grid;
+  place-items: center;
+  width: 38px;
+  min-width: 38px;
+  height: 38px;
+  min-height: 38px;
+  padding: 0;
+  border: 1px solid rgba(255,255,255,.3);
+  border-radius: 50%;
+  background: rgba(12, 28, 37, .7);
+  color: #fff;
+  font: 500 15px/1 var(--sj-font-body);
+  backdrop-filter: blur(12px);
+  cursor: pointer;
+  transition: background-color .18s ease, border-color .18s ease;
+}
+.sj-hero-slideshow-button:hover {
+  background: rgba(12, 28, 37, .94);
+  border-color: rgba(255,255,255,.72);
+}
+.sj-hero-slideshow-button:focus-visible,
+.sj-hero-slideshow-style select:focus-visible,
+.sj-hero-slideshow-indicators button:focus-visible {
+  outline: 2px solid #d6dfad;
+  outline-offset: 3px;
+}
+.sj-hero-slideshow-pause { font-size: 13px; }
+.sj-hero-slideshow-indicators {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-width: 0;
+}
+.sj-hero-slideshow-indicators button {
+  width: 8px;
+  min-width: 8px;
+  height: 8px;
+  min-height: 8px;
+  padding: 0;
+  border: 0;
+  border-radius: 99px;
+  background: rgba(255,255,255,.48);
+  cursor: pointer;
+  transition: width .24s ease, background-color .24s ease;
+}
+.sj-hero-slideshow-indicators button[aria-current="true"] {
+  width: 25px;
+  background: #d6dfad;
+}
+.sj-hero-slideshow-counter {
+  min-width: 52px;
+  color: rgba(255,255,255,.78);
+  font-size: 11px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.sj-hero-slideshow-status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+@media (max-width: 767px) {
+  .sj-hero-slideshow-controls {
+    left: 20px;
+    right: 20px;
+    bottom: 13px;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 9px;
+  }
+  .sj-hero-slideshow-style {
+    justify-content: flex-end;
+  }
+  .sj-hero-slideshow-style label { display: none; }
+  .sj-hero-slideshow-style select { min-height: 34px; max-width: 100%; }
+  .sj-hero-slideshow-controls__main {
+    grid-template-columns: auto minmax(50px, 1fr) auto;
+    gap: 9px;
+  }
+  .sj-hero-slideshow-button {
+    width: 34px;
+    min-width: 34px;
+    height: 34px;
+    min-height: 34px;
+  }
+  .sj-hero-slideshow-indicators { gap: 6px; }
+  .sj-hero-slideshow-indicators button { width: 7px; min-width: 7px; height: 7px; min-height: 7px; }
+  .sj-hero-slideshow-indicators button[aria-current="true"] { width: 20px; }
+  .sj-hero-slideshow-counter { min-width: 43px; font-size: 10px; }
+  .sj-hero-content { padding-bottom: 132px; }
+}
+@media (max-width: 380px) {
+  .sj-hero-slideshow-controls { left: 16px; right: 16px; }
+  .sj-hero-slideshow-controls__main { gap: 6px; }
+  .sj-hero-slideshow-indicators { gap: 4px; }
+  .sj-hero-slideshow-indicators button { width: 6px; min-width: 6px; height: 6px; min-height: 6px; }
+  .sj-hero-slideshow-indicators button[aria-current="true"] { width: 17px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sj-hero-slide,
+  .sj-hero-slideshow-track,
+  .sj-hero-slide img,
+  .sj-hero-slideshow-indicators button,
+  .sj-hero-slideshow-button {
+    animation: none !important;
+    transition: none !important;
+  }
+  .sj-hero--slideshow[data-style="kenburns"] .sj-hero-slide.is-active img {
+    transform: none !important;
+  }
+}
