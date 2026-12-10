@@ -25,6 +25,20 @@ class PhotoValidationError(ValueError):
     """A user supplied photo does not meet the accepted image rules."""
 
 
+def _resize_within_pixel_limit(image: Image.Image) -> Image.Image:
+    """Downsample an already-decoded image when it exceeds the storage pixel cap."""
+    pixel_count = image.width * image.height
+    if pixel_count <= MAX_IMAGE_PIXELS:
+        return image.copy()
+
+    scale = (MAX_IMAGE_PIXELS / float(pixel_count)) ** 0.5
+    target_size = (
+        max(1, int(image.width * scale)),
+        max(1, int(image.height * scale)),
+    )
+    return image.resize(target_size, resample=Image.Resampling.LANCZOS)
+
+
 def validate_photo(contents: bytes, filename: str) -> bytes:
     """Validate, decode, and re-encode a raster image without embedded metadata."""
     extension = Path(filename).suffix.lower()
@@ -42,15 +56,11 @@ def validate_photo(contents: bytes, filename: str) -> bytes:
             with Image.open(BytesIO(contents)) as image:
                 if image.format != expected_format:
                     raise PhotoValidationError("The photo content does not match its file extension.")
-                if image.width * image.height > MAX_IMAGE_PIXELS:
-                    raise PhotoValidationError("The photo dimensions are too large.")
                 image.verify()
             # verify() checks container structure; load() also decodes pixel data.
             with Image.open(BytesIO(contents)) as image:
                 if image.format != expected_format:
                     raise PhotoValidationError("The photo content does not match its file extension.")
-                if image.width * image.height > MAX_IMAGE_PIXELS:
-                    raise PhotoValidationError("The photo dimensions are too large.")
                 image.load()
                 image_format = image.format
                 options = {}
@@ -66,8 +76,10 @@ def validate_photo(contents: bytes, filename: str) -> bytes:
                     )
                 else:
                     frames = [image.copy()]
-                for frame in frames:
+                for index, frame in enumerate(frames):
                     frame.info.clear()
+                    if frame.width * frame.height > MAX_IMAGE_PIXELS:
+                        frames[index] = _resize_within_pixel_limit(frame)
                 if image_format == "JPEG" and frames[0].mode not in {"RGB", "L", "CMYK"}:
                     frames = [frame.convert("RGB") for frame in frames]
                     if options:
