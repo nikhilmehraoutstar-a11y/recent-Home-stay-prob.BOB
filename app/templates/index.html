@@ -1,349 +1,215 @@
 {% extends "base.html" %}
 
+{% block title %}StayLocal — Find your next stay{% endblock %}
+
+{% block head %}
+<link rel="preload" as="image" href="/static/images/staylocal-hero-poster.jpg" fetchpriority="high" />
+<link rel="stylesheet" href="/static/css/homepage-cinematic.css?v=cinematic-home-1" />
+{% endblock %}
+
 {% block header_class %}sj-header--overlay{% endblock %}
 
 {% block full_bleed_top %}
-<!-- Accessible, responsive homepage slideshow integrated with the existing search experience. -->
-<section class="sj-hero sj-hero--slideshow"
-         id="sj-home-slideshow"
-         data-homepage-slideshow
-         data-style="hero"
-         role="region"
-         aria-roledescription="carousel"
-         aria-labelledby="hero-title"
-         tabindex="0">
-  <div class="sj-hero-slideshow-viewport" data-slideshow-viewport aria-hidden="true">
-    <div class="sj-hero-slideshow-track" data-slideshow-track></div>
-  </div>
-  <div class="sj-hero-scrim" aria-hidden="true"></div>
-  <div class="sj-hero-frame" aria-hidden="true"></div>
+<section class="sl-cinematic-hero" id="top" aria-labelledby="sl-hero-title">
+  <video
+    class="sl-cinematic-hero__video"
+    id="sl-hero-film"
+    muted
+    loop
+    playsinline
+    webkit-playsinline
+    preload="auto"
+    poster="/static/images/staylocal-hero-poster.jpg"
+    disablepictureinpicture
+    disableremoteplayback
+    controlslist="nodownload noplaybackrate noremoteplayback"
+    aria-hidden="true"
+    tabindex="-1"
+  >
+    <source
+      data-desktop-src="/static/videos/7507815-uhd_4096_2160_25fps.mp4"
+      data-mobile-src="/static/videos/hero-mobile.mp4"
+      type="video/mp4"
+    />
+  </video>
+  <div class="sl-cinematic-hero__wash" aria-hidden="true"></div>
 
-  <div class="sj-hero-content">
-    <div class="sj-hero-intro">
-      <p class="sj-hero-kicker">A local way to stay{% if selected_city %} · {{ selected_city }}{% endif %}</p>
-      <h1 id="hero-title" class="sj-hero-title">
-        {% if selected_city %}Find your place in <span class="sj-hero-title__accent">{{ selected_city }}</span>{% else %}Find a stay worth <span class="sj-hero-title__accent">slowing down for.</span>{% endif %}
-      </h1>
-      <p class="sj-hero-copy">
-        {% if selected_city == "Jabalpur" %}From misty mornings by the Narmada to a quiet night in the city, find a stay that feels like yours.{% else %}Thoughtful local stays, with room to settle in and see a place at your own pace.{% endif %}
-      </p>
-      <div class="sj-hero-links">
-        <a href="#explore-stays" class="sj-hero-text-link">Explore local stays <span aria-hidden="true">↘</span></a>
+  <div class="sl-cinematic-hero__content">
+    <p class="sl-cinematic-hero__kicker">ROOMS · APARTMENTS · HOMES <span>·</span> {% if selected_city %}{{ selected_city|upper }}{% else %}LOCAL STAYS{% endif %}</p>
+    <h1 class="sl-cinematic-wordmark" id="sl-hero-title" aria-label="Stay Local">
+      <span class="sl-cinematic-word sl-cinematic-word--stay"><span class="sl-cinematic-word-inner" data-word="STAY">STAY</span></span>
+      <span class="sl-cinematic-word sl-cinematic-word--local"><span class="sl-cinematic-word-inner" data-word="LOCAL">LOCAL</span><span class="sl-cinematic-period" aria-hidden="true">.</span></span>
+    </h1>
+    <div class="sl-cinematic-hero__bottomline">
+      <p>{% if selected_city %}Find your place in {{ selected_city }}.{% else %}Find your place in a city worth discovering.{% endif %}<br />Feel a little closer to the city.</p>
+      <div class="sl-cinematic-actions">
+        <a class="sl-cinematic-cta" href="#explore-stays">Explore stays <span aria-hidden="true">↗</span></a>
         {% if selected_city == "Jabalpur" %}
-        <button type="button"
-                data-open-modal
+        <button type="button" data-open-modal
                 data-modal-title="Explore Jabalpur Heritage &amp; Stays"
                 data-modal-badge="Jabalpur Guide"
                 data-modal-img="/static/images/jabalpur/hero-bhedaghat.jpg"
                 data-modal-price="Explore available stays"
-                data-modal-desc="Discover Bhedaghat, Dhuandhar Falls, Madan Mahal Fort, Balancing Rock, and Gwarighat riverfront."
+                data-modal-desc="Discover Bhedaghat, Dhuandhar Falls, Madan Mahal Fort, Balancing Rock and Gwarighat riverfront."
                 data-modal-href="#explore-stays"
                 data-modal-cta="Browse Available Stays"
-                class="sj-hero-text-link sj-hero-guide">See the city guide</button>
+                class="sl-cinematic-guide">See the city guide</button>
         {% endif %}
+        <a class="sl-cinematic-host-link" href="/host/listings/new">Become a host</a>
       </div>
     </div>
-
-    <aside class="sj-hero-search-card" aria-labelledby="hero-search-title">
-      <p class="sj-booking-eyebrow">Make yourself at home</p>
-      <h2 id="hero-search-title">Find your next stay</h2>
-      <p class="sj-booking-copy">Search real places, dates, and guest capacity.</p>
-      <form id="hero-search-form" method="get" action="/#explore-stays" class="sj-booking-form">
-        <input type="hidden" name="city" value="{{ selected_city }}" />
-        {% if max_price %}<input type="hidden" name="max_price" value="{{ max_price }}" />{% endif %}
-        <div class="sj-search-field">
-          <label for="search-q">Location</label>
-          <input id="search-q" type="text" name="q" value="{{ q }}" placeholder="{{ t.search_placeholder }}" />
-        </div>
-        <div class="sj-search-dates">
-          <div class="sj-search-field">
-            <label for="search-ci">{{ t.check_in }}</label>
-            <input id="search-ci" type="date" name="check_in" value="{{ check_in }}" />
-          </div>
-          <div class="sj-search-field">
-            <label for="search-co">{{ t.check_out }}</label>
-            <input id="search-co" type="date" name="check_out" value="{{ check_out }}" />
-          </div>
-        </div>
-        <div class="sj-search-options">
-          <div class="sj-search-field">
-            <label for="search-guests">{{ t.guests }}</label>
-            <input id="search-guests" type="number" name="guests" min="1" max="20" value="{{ guests }}" />
-          </div>
-          <div class="sj-search-field">
-            <label for="search-type">Stay type</label>
-            <select id="search-type" name="property_type">
-              <option value="">Any type</option>
-              <option value="entire_place" {% if property_type == 'entire_place' %}selected{% endif %}>Entire place</option>
-              <option value="private_room" {% if property_type == 'private_room' %}selected{% endif %}>Private room</option>
-              <option value="hotel_room" {% if property_type == 'hotel_room' %}selected{% endif %}>Hotel room</option>
-              <option value="guesthouse" {% if property_type == 'guesthouse' %}selected{% endif %}>Guesthouse</option>
-            </select>
-          </div>
-        </div>
-        <button type="submit" class="sj-booking-submit">Show available stays <span aria-hidden="true">→</span></button>
-      </form>
-    </aside>
   </div>
 
-  <div class="sj-hero-slideshow-controls" aria-label="Featured stay slideshow controls">
-    <div class="sj-hero-slideshow-style">
-      <label for="sj-slideshow-style">Slideshow style</label>
-      <select id="sj-slideshow-style" data-slideshow-style>
-        <option value="hero">Full-width hero</option>
-        <option value="carousel">Horizontal carousel</option>
-        <option value="kenburns">Fade + pan &amp; zoom</option>
-      </select>
-    </div>
-    <div class="sj-hero-slideshow-controls__main">
-      <div class="sj-hero-slideshow-buttons">
-        <button type="button" data-slideshow-previous aria-label="Previous image" class="sj-hero-slideshow-button">←</button>
-        <button type="button" data-slideshow-next aria-label="Next image" class="sj-hero-slideshow-button">→</button>
-        <button type="button" data-slideshow-pause aria-label="Pause slideshow" aria-pressed="false" class="sj-hero-slideshow-button sj-hero-slideshow-pause">Ⅱ</button>
-      </div>
-      <div class="sj-hero-slideshow-indicators" data-slideshow-indicators aria-label="Choose slideshow image"></div>
-      <output class="sj-hero-slideshow-counter" data-slideshow-counter aria-live="polite">01 / 06</output>
-    </div>
+  <div class="sl-cinematic-hero__foot" aria-hidden="true">
+    <span>StayLocal · {% if selected_city %}{{ selected_city }}{% else %}Across available cities{% endif %}</span>
+    <span>Scroll to discover <b>↓</b></span>
   </div>
-  <p class="sj-hero-slideshow-status" data-slideshow-status role="status" aria-live="polite"></p>
-
-<p class="sj-hero-footnote"><span>Stay local</span> · Rooms, homes and guesthouses chosen for the way you travel.</p>
 </section>
-<script src="/static/js/homepage-slideshow.js?v=homepage-slideshow-1" defer></script>
 
-<!-- 2. Mint and emerald editorial showcase -->
-<section class="sj-editorial py-16 sm:py-24" aria-label="Curated local places and stays">
-  <!-- Botanical Foliage Left Accent -->
-  <svg class="sj-foliage-left" viewBox="0 0 240 820" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-    <path d="M5 35 C105 78 145 162 72 258 C18 188 -12 108 5 35 Z" fill="#16705f"/>
-    <path d="M-12 195 C92 225 170 310 115 418 C32 372 -22 288 -12 195 Z" fill="#125548"/>
-    <path d="M18 398 C124 425 175 516 112 622 C38 576 -8 492 18 398 Z" fill="#26866f"/>
-    <path d="M-18 585 C82 608 145 688 92 785 C22 745 -24 662 -18 585 Z" fill="#0f4237"/>
-  </svg>
-  <!-- Botanical Foliage Right Accent -->
-  <svg class="sj-foliage-right" viewBox="0 0 240 820" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-    <path d="M5 35 C105 78 145 162 72 258 C18 188 -12 108 5 35 Z" fill="#16705f"/>
-    <path d="M-12 195 C92 225 170 310 115 418 C32 372 -22 288 -12 195 Z" fill="#125548"/>
-    <path d="M18 398 C124 425 175 516 112 622 C38 576 -8 492 18 398 Z" fill="#26866f"/>
-    <path d="M-18 585 C82 608 145 688 92 785 C22 745 -24 662 -18 585 Z" fill="#0f4237"/>
-  </svg>
-
-  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-    {% set curated_places = [
-      {
-        "title": "Bhedaghat Gorge",
-        "pill": "22 km · Marble Rocks",
-        "desc": "Towering 100-foot white marble cliffs rising above the calm emerald waters of the Narmada River at Bhedaghat.",
-        "href": "/?q=Vijay+Nagar#explore-stays",
-        "img": "/static/images/jabalpur/hero-bhedaghat.jpg"
-      },
-      {
-        "title": "Dhuandhar Falls",
-        "pill": "24 km · Cascade",
-        "desc": "Famous smoky-mist waterfall where the Narmada plunges through the marble gorge near Bhedaghat.",
-        "href": "/?property_type=guesthouse#explore-stays",
-        "img": "/static/images/jabalpur/dhuandhar-falls.jpg"
-      },
-      {
-        "title": "Madan Mahal Fort",
-        "pill": "5 km · 11th Century",
-        "desc": "Historic Gond-era stone fort perched dramatically atop massive granite boulders overlooking Jabalpur.",
-        "href": "/?q=Wright+Town#explore-stays",
-        "img": "/static/images/jabalpur/madan-mahal-fort.jpg"
-      },
-      {
-        "title": "Balancing Rock",
-        "pill": "6 km · Granite Wonder",
-        "desc": "Iconic geological marvel near Madan Mahal balanced naturally on a narrow point for centuries.",
-        "href": "/?q=Civil+Lines#explore-stays",
-        "img": "/static/images/jabalpur/balance-rock-sun.jpg"
-      },
-      {
-        "title": "Chausath Yogini",
-        "pill": "23 km · Hilltop View",
-        "desc": "Ancient circular hilltop temple offering sweeping panoramic views of the Narmada valley.",
-        "href": "/?property_type=hotel_room#explore-stays",
-        "img": "/static/images/jabalpur/chausath-yogini.jpg"
-      },
-      {
-        "title": "Gwarighat Narmada",
-        "pill": "9 km · Evening Aarti",
-        "desc": "Peaceful riverside ghats famous for golden evening reflections and sacred Narmada aarti.",
-        "href": "/#explore-stays",
-        "img": "/static/images/jabalpur/gwarighat-evening.jpg"
-      }
-    ] %}
-    {% set curated_places = curated_places if selected_city == "Jabalpur" or (not selected_city and available_cities|length == 1 and available_cities[0] == "Jabalpur") else [] %}
-
-    <div class="sj-showcase-grid">
-      <!-- Top Row: 4 Cards (Live stays first, then Jabalpur landmarks) -->
-      {% for idx in range(4) %}
-        {% if idx < listings|length %}
-          {% set item = listings[idx] %}
-          {% set public_fields = public_listing_fields.get(item.id, {}) %}
-          <div class="sj-portrait-card sj-showcase-card-top group"
-               data-scroll-reveal
-               data-reveal-delay="{{ idx * 85 }}">
-            <a href="/listings/{{ item.id }}?check_in={{ check_in }}&check_out={{ check_out }}&guests={{ guests }}&amp;city={{ selected_city|urlencode }}"
-               class="block w-full h-full">
-              <img src="{{ item.primary_photo_url }}" alt="{{ public_fields.get('title', item.title) }}" loading="lazy" />
-              <div class="sj-card-scrim"></div>
-              <div class="absolute bottom-5 left-3 right-3 text-center text-white">
-                <h3 class="font-bold text-base leading-snug line-clamp-1">{{ public_fields.get('title', item.title) }}</h3>
-                <div class="mt-2 flex justify-center">
-                  <span class="sj-pill">
-                    <span>📍</span>
-                    <span>{{ public_fields.get('area', item.neighborhood or item.city) }} · {{ format_money(item.price_per_night_cents) }}</span>
-                  </span>
-                </div>
-              </div>
-            </a>
-            <button type="button"
-                    data-open-modal
-                    data-modal-title="{{ public_fields.get('title', item.title) }}"
-                    data-modal-badge="{{ public_fields.get('area', item.neighborhood or item.city) }}"
-                    data-modal-img="{{ item.primary_photo_url }}"
-                    data-modal-price="{{ format_money(item.price_per_night_cents) }} / {{ t.per_night }}"
-                    data-modal-desc="{{ public_fields.get('description', item.description) }}"
-                    data-modal-href="/listings/{{ item.id }}?check_in={{ check_in }}&check_out={{ check_out }}&guests={{ guests }}&amp;city={{ selected_city|urlencode }}"
-                    data-modal-cta="View &amp; Book Stay"
-                    aria-label="Quick preview {{ public_fields.get('title', item.title) }}"
-                    class="sj-tappable absolute top-3 right-3 sj-pill !bg-[#10211e]/80 hover:!bg-[#16705f] opacity-90 sm:opacity-0 sm:group-hover:opacity-100 focus:opacity-100 transition-opacity">
-              Quick View
-            </button>
-          </div>
-        {% elif idx < curated_places|length %}
-          {% set card = curated_places[idx] %}
-          <div class="sj-portrait-card sj-showcase-card-top group"
-               data-scroll-reveal
-               data-reveal-delay="{{ idx * 85 }}">
-            <a href="{{ card.href }}" class="block w-full h-full">
-              <img src="{{ card.img }}" alt="{{ card.title }}" loading="lazy" />
-              <div class="sj-card-scrim"></div>
-              <div class="absolute bottom-5 left-3 right-3 text-center text-white">
-                <h3 class="font-bold text-base leading-snug">{{ card.title }}</h3>
-                <div class="mt-2 flex justify-center">
-                  <span class="sj-pill">
-                    <span>📍</span>
-                    <span>{{ card.pill }}</span>
-                  </span>
-                </div>
-              </div>
-            </a>
-            <button type="button"
-                    data-open-modal
-                    data-modal-title="{{ card.title }}"
-                    data-modal-badge="{{ card.pill }}"
-                    data-modal-img="{{ card.img }}"
-                    data-modal-price="Nearby Stays Available"
-                    data-modal-desc="{{ card.desc }}"
-                    data-modal-href="{{ card.href }}"
-                    data-modal-cta="Find Stays Nearby"
-                    aria-label="Quick preview {{ card.title }}"
-                    class="sj-tappable absolute top-3 right-3 sj-pill !bg-[#10211e]/80 hover:!bg-[#16705f] opacity-90 sm:opacity-0 sm:group-hover:opacity-100 focus:opacity-100 transition-opacity">
-              Quick View
-            </button>
-          </div>
-        {% endif %}
-      {% endfor %}
-
-      <!-- Lower-Left Display Heading & Tagline -->
-      <div class="sj-editorial-copy" data-scroll-reveal data-reveal-delay="120">
-        <h2 class="sj-display text-4xl sm:text-5xl xl:text-[3.1rem] text-[#10211e]">
-          SELECT<br class="hidden sm:inline" /> YOUR STAY
-        </h2>
-        <p class="mt-3 text-xs sm:text-sm font-semibold uppercase tracking-[0.14em] text-[#262b1b] max-w-md leading-relaxed">
-          {% if selected_city %}IT FEELS GOOD TO STAY IN THE HEART OF {{ selected_city|upper }}{% else %}GOOD PLACES TO STAY, ACROSS CITIES{% endif %}
-        </p>
-        <div class="mt-5 flex flex-wrap gap-3">
-          <a href="#explore-stays" class="btn-olive px-6 py-2.5 rounded-[10px] text-xs sm:text-sm font-bold uppercase tracking-wider">
-            Search Rooms
-          </a>
-          <a href="/host/listings/new" class="sj-tappable px-5 py-2.5 rounded-[10px] border border-[#10211e]/30 text-[#10211e] text-xs sm:text-sm font-semibold hover:bg-[#10211e]/10">
-            Become a Host
-          </a>
-        </div>
+<section class="sl-section sl-stays" id="stays" aria-labelledby="sl-stays-title">
+  <div class="sl-page">
+    <div class="sl-section-head" data-scroll-reveal>
+      <div>
+        <div class="sl-section-index">01 / Find your space</div>
+        <h2 class="sl-section-title" id="sl-stays-title">A place for every<br /><em>kind of visit.</em></h2>
       </div>
+      <p class="sl-section-description">A weekend away, a work trip, or somewhere to settle for a little longer. Start with the kind of space that feels right.</p>
+    </div>
+    <div class="sl-stay-grid">
+      <a class="sl-stay-card" data-scroll-reveal href="/?city={{ selected_city|urlencode }}&amp;property_type=entire_place#explore-stays">
+        <div class="sl-stay-art sl-stay-art--apartment"><span class="sl-art-number">01</span><span class="sl-art-word">Apartments</span><i class="sl-art-circle" aria-hidden="true"></i></div>
+        <div class="sl-card-info"><div><h3>Apartments</h3><p>More room for your time in the city.</p></div><span class="sl-card-arrow" aria-hidden="true">↗</span></div>
+      </a>
+      <a class="sl-stay-card" data-scroll-reveal data-reveal-delay="100" href="/?city={{ selected_city|urlencode }}&amp;property_type=private_room#explore-stays">
+        <div class="sl-stay-art sl-stay-art--room"><span class="sl-art-number">02</span><span class="sl-art-word">Private rooms</span><i class="sl-art-circle" aria-hidden="true"></i></div>
+        <div class="sl-card-info"><div><h3>Private rooms</h3><p>A simple base for a shorter visit.</p></div><span class="sl-card-arrow" aria-hidden="true">↗</span></div>
+      </a>
+      <a class="sl-stay-card" data-scroll-reveal data-reveal-delay="200" href="/?city={{ selected_city|urlencode }}&amp;property_type=guesthouse#explore-stays">
+        <div class="sl-stay-art sl-stay-art--guesthouse"><span class="sl-art-number">03</span><span class="sl-art-word">Guesthouses</span><i class="sl-art-circle" aria-hidden="true"></i></div>
+        <div class="sl-card-info"><div><h3>Guesthouses</h3><p>A stay with a local host connection.</p></div><span class="sl-card-arrow" aria-hidden="true">↗</span></div>
+      </a>
+      <a class="sl-stay-card" data-scroll-reveal data-reveal-delay="300" href="/?city={{ selected_city|urlencode }}&amp;property_type=hotel_room#explore-stays">
+        <div class="sl-stay-art sl-stay-art--hotel"><span class="sl-art-number">04</span><span class="sl-art-word">Hotel rooms</span><i class="sl-art-circle" aria-hidden="true"></i></div>
+        <div class="sl-card-info"><div><h3>Hotel rooms</h3><p>A familiar option for nights away.</p></div><span class="sl-card-arrow" aria-hidden="true">↗</span></div>
+      </a>
+    </div>
+    <div class="sl-grid-cta" data-scroll-reveal><a class="sl-text-link" href="#explore-stays">Explore available stays <span aria-hidden="true">↗</span></a></div>
+  </div>
+</section>
 
-      <!-- Bottom Row Right: 2 Portrait Cards Aligned Under Right Columns -->
-      {% for offset in range(2) %}
-        {% set idx = 4 + offset %}
-        {% set pos_class = 'sj-showcase-card-bottom-1' if offset == 0 else 'sj-showcase-card-bottom-2' %}
-        {% if idx < listings|length %}
-          {% set item = listings[idx] %}
-          {% set public_fields = public_listing_fields.get(item.id, {}) %}
-          <div class="sj-portrait-card {{ pos_class }} group"
-               data-scroll-reveal
-               data-reveal-delay="{{ (offset + 4) * 85 }}">
-            <a href="/listings/{{ item.id }}?check_in={{ check_in }}&check_out={{ check_out }}&guests={{ guests }}&amp;city={{ selected_city|urlencode }}"
-               class="block w-full h-full">
-              <img src="{{ item.primary_photo_url }}" alt="{{ public_fields.get('title', item.title) }}" loading="lazy" />
-              <div class="sj-card-scrim"></div>
-              <div class="absolute bottom-5 left-3 right-3 text-center text-white">
-                <h3 class="font-bold text-base leading-snug line-clamp-1">{{ public_fields.get('title', item.title) }}</h3>
-                <div class="mt-2 flex justify-center">
-                  <span class="sj-pill">
-                    <span>📍</span>
-                    <span>{{ public_fields.get('area', item.neighborhood or item.city) }} · {{ format_money(item.price_per_night_cents) }}</span>
-                  </span>
-                </div>
-              </div>
-            </a>
-            <button type="button"
-                    data-open-modal
-                    data-modal-title="{{ public_fields.get('title', item.title) }}"
-                    data-modal-badge="{{ public_fields.get('area', item.neighborhood or item.city) }}"
-                    data-modal-img="{{ item.primary_photo_url }}"
-                    data-modal-price="{{ format_money(item.price_per_night_cents) }} / {{ t.per_night }}"
-                    data-modal-desc="{{ public_fields.get('description', item.description) }}"
-                    data-modal-href="/listings/{{ item.id }}?check_in={{ check_in }}&check_out={{ check_out }}&guests={{ guests }}&amp;city={{ selected_city|urlencode }}"
-                    data-modal-cta="View &amp; Book Stay"
-                    aria-label="Quick preview {{ public_fields.get('title', item.title) }}"
-                    class="sj-tappable absolute top-3 right-3 sj-pill !bg-[#10211e]/80 hover:!bg-[#16705f] opacity-90 sm:opacity-0 sm:group-hover:opacity-100 focus:opacity-100 transition-opacity">
-              Quick View
-            </button>
-          </div>
-        {% elif idx < curated_places|length %}
-          {% set card = curated_places[idx] %}
-          <div class="sj-portrait-card {{ pos_class }} group"
-               data-scroll-reveal
-               data-reveal-delay="{{ (offset + 4) * 85 }}">
-            <a href="{{ card.href }}" class="block w-full h-full">
-              <img src="{{ card.img }}" alt="{{ card.title }}" loading="lazy" />
-              <div class="sj-card-scrim"></div>
-              <div class="absolute bottom-5 left-3 right-3 text-center text-white">
-                <h3 class="font-bold text-base leading-snug">{{ card.title }}</h3>
-                <div class="mt-2 flex justify-center">
-                  <span class="sj-pill">
-                    <span>📍</span>
-                    <span>{{ card.pill }}</span>
-                  </span>
-                </div>
-              </div>
-            </a>
-            <button type="button"
-                    data-open-modal
-                    data-modal-title="{{ card.title }}"
-                    data-modal-badge="{{ card.pill }}"
-                    data-modal-img="{{ card.img }}"
-                    data-modal-price="Nearby Stays Available"
-                    data-modal-desc="{{ card.desc }}"
-                    data-modal-href="{{ card.href }}"
-                    data-modal-cta="Find Stays Nearby"
-                    aria-label="Quick preview {{ card.title }}"
-                    class="sj-tappable absolute top-3 right-3 sj-pill !bg-[#10211e]/80 hover:!bg-[#16705f] opacity-90 sm:opacity-0 sm:group-hover:opacity-100 focus:opacity-100 transition-opacity">
-              Quick View
-            </button>
-          </div>
-        {% endif %}
-      {% endfor %}
+<section class="sl-story" id="about" aria-labelledby="sl-about-title">
+  <div class="sl-page sl-story-grid">
+    <div class="sl-story-copy" data-scroll-reveal>
+      <div class="sl-eyebrow">02 / About StayLocal</div>
+      <h2 id="sl-about-title">A place to stay.<br /><em>A city to discover.</em></h2>
+      <p>StayLocal brings accommodation shared by local hosts into one place. Look through photos, amenities, location and house rules, then send a stay request when you find a place that suits your plans.</p>
+      <a class="sl-text-link" href="#explore-stays">Find a place{% if selected_city %} in {{ selected_city }}{% endif %} <span aria-hidden="true">↗</span></a>
+    </div>
+    <div class="sl-story-frame" role="img" aria-label="A still from the featured StayLocal film" data-scroll-reveal data-reveal-delay="120">
+      <div class="sl-story-note"><span>Take a closer look</span><span>StayLocal / {% if selected_city %}{{ selected_city }}{% else %}India{% endif %}</span></div>
     </div>
   </div>
 </section>
+
+<section class="sl-section sl-how" id="philosophy" aria-labelledby="sl-how-title">
+  <div class="sl-page sl-beliefs">
+    <div class="sl-beliefs-intro" data-scroll-reveal>
+      <div class="sl-section-index">03 / How it works</div>
+      <h2 id="sl-how-title">From search<br />to <em>stay.</em></h2>
+      <p>Use the details on each listing to make a considered choice before you send a request.</p>
+    </div>
+    <div class="sl-belief-list">
+      <article class="sl-belief" data-scroll-reveal><div class="sl-belief-no">01</div><div><h3>Browse available places</h3><p>Explore rooms, apartments, guesthouses and homes listed by local hosts.</p></div></article>
+      <article class="sl-belief" data-scroll-reveal><div class="sl-belief-no">02</div><div><h3>Check the details</h3><p>Review the photos, amenities, location, guest capacity and house rules before choosing your dates.</p></div></article>
+      <article class="sl-belief" data-scroll-reveal><div class="sl-belief-no">03</div><div><h3>Send a stay request</h3><p>Choose your dates and contact the host with any questions. Your booking is confirmed only after the host accepts it.</p></div></article>
+    </div>
+  </div>
+</section>
+
+<section class="sl-promise" aria-labelledby="sl-promise-title">
+  <div class="sl-page sl-promise-inner">
+    <div data-scroll-reveal><div class="sl-eyebrow">Before you request a stay</div><h2 id="sl-promise-title">Know the details.<br /><em>Then make it yours.</em></h2></div>
+    <div class="sl-promise-side" data-scroll-reveal data-reveal-delay="160">
+      <p>A booking request is not a confirmed reservation. The host reviews your dates and details first. Check the listing information and wait for the host to accept your request before making travel plans.</p>
+      <a class="sl-text-link" href="#explore-stays">Browse available stays <span aria-hidden="true">↗</span></a>
+    </div>
+  </div>
+</section>
+
+<section class="sl-section sl-checklist" aria-labelledby="sl-checklist-title">
+  <div class="sl-page">
+    <div class="sl-checklist-top" data-scroll-reveal>
+      <div><div class="sl-section-index">04 / A few things to check</div><h2 class="sl-section-title" id="sl-checklist-title">The right details<br /><em>before you book.</em></h2></div>
+      <p>Every trip is different. Take a moment to check the information that matters to you before sending a request.</p>
+    </div>
+    <div class="sl-check-grid">
+      <article class="sl-check-card" data-scroll-reveal><div class="sl-check-no">01</div><h3>Your dates and guests</h3><p>Make sure your check-in, check-out and guest count match your travel plans.</p><span>Check your trip details</span></article>
+      <article class="sl-check-card" data-scroll-reveal data-reveal-delay="100"><div class="sl-check-no">02</div><h3>What's included</h3><p>Read the amenities, house rules and cancellation terms shown on the listing.</p><span>Know what to expect</span></article>
+      <article class="sl-check-card" data-scroll-reveal data-reveal-delay="200"><div class="sl-check-no">03</div><h3>The host's response</h3><p>Need to clarify something? Message the host. Your request becomes confirmed only after acceptance.</p><span>Confirm before you travel</span></article>
+    </div>
+  </div>
+</section>
+
+<section class="sl-location" aria-labelledby="sl-location-title">
+  <div class="sl-page sl-location-grid">
+    <div data-scroll-reveal>
+      <div class="sl-section-index">05 / Start with the city</div>
+      <h2 id="sl-location-title">Your stay<br />in <em>{% if selected_city %}{{ selected_city }}{% else %}your next destination{% endif %}.</em></h2>
+      <p>Browse places, compare the location and property details, and choose a stay that works for your visit.</p>
+      <a class="sl-text-link" href="/?city={{ selected_city|urlencode }}#explore-stays">See available stays <span aria-hidden="true">↗</span></a>
+    </div>
+    <div class="sl-location-art" role="img" aria-label="Abstract landscape-inspired illustration for StayLocal" data-scroll-reveal data-reveal-delay="120">
+      <div class="sl-location-word">{% if selected_city %}{{ selected_city }}{% else %}StayLocal{% endif %}<small>{% if selected_city == 'Jabalpur' or not selected_city %}Madhya Pradesh · India{% else %}Local stays · Local hosts{% endif %}</small></div>
+    </div>
+  </div>
+</section>
+
+<script src="/static/js/homepage-cinematic.js?v=cinematic-home-1" defer></script>
 {% endblock %}
 
 {% block content %}
 <!-- 3. Search, Filter & Full Marketplace Grid -->
+<div class="sl-search-panel-wrap">
+  <div class="sl-search-panel" data-scroll-reveal>
+    <div class="sl-search-panel__intro">
+      <div class="sl-eyebrow">Find your space</div>
+      <h2>Find a place that fits your plans.</h2>
+      <p>Choose your location, dates and guest count to see available stays.</p>
+    </div>
+    <form id="hero-search-form" method="get" action="/#explore-stays" class="sl-search-form">
+      <input type="hidden" name="city" value="{{ selected_city }}" />
+      {% if max_price %}<input type="hidden" name="max_price" value="{{ max_price }}" />{% endif %}
+      <div class="sl-search-field sl-search-field--location">
+        <label for="search-q">Location</label>
+        <input id="search-q" type="text" name="q" value="{{ q }}" placeholder="{{ t.search_placeholder }}" />
+      </div>
+      <div class="sl-search-field">
+        <label for="search-ci">{{ t.check_in }}</label>
+        <input id="search-ci" type="date" name="check_in" value="{{ check_in }}" />
+      </div>
+      <div class="sl-search-field">
+        <label for="search-co">{{ t.check_out }}</label>
+        <input id="search-co" type="date" name="check_out" value="{{ check_out }}" />
+      </div>
+      <div class="sl-search-field sl-search-field--guests">
+        <label for="search-guests">{{ t.guests }}</label>
+        <input id="search-guests" type="number" name="guests" min="1" max="20" value="{{ guests }}" />
+      </div>
+      <div class="sl-search-field sl-search-field--type">
+        <label for="search-type">Stay type</label>
+        <select id="search-type" name="property_type">
+          <option value="">Any type</option>
+          <option value="entire_place" {% if property_type == 'entire_place' %}selected{% endif %}>Entire place</option>
+          <option value="private_room" {% if property_type == 'private_room' %}selected{% endif %}>Private room</option>
+          <option value="hotel_room" {% if property_type == 'hotel_room' %}selected{% endif %}>Hotel room</option>
+          <option value="guesthouse" {% if property_type == 'guesthouse' %}selected{% endif %}>Guesthouse</option>
+        </select>
+      </div>
+      <button class="sl-search-submit" type="submit">Show available stays <span aria-hidden="true">↗</span></button>
+    </form>
+  </div>
+</div>
+
 <section id="explore-stays" class="scroll-mt-20">
   <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-6" data-scroll-reveal>
     <div>

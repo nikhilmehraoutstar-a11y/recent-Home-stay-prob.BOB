@@ -167,12 +167,15 @@ def test_home_and_search(client: TestClient):
     assert resp.status_code == 200
     assert resp.headers.get("X-Content-Type-Options") == "nosniff"
     assert "Find your place in" in resp.text
-    assert "sj-editorial" in resp.text
+    assert "sl-section" in resp.text
     assert "data-scroll-reveal" in resp.text
-    assert "sj-modal" in resp.text
-    assert "data-homepage-slideshow" in resp.text
-    assert "data-slideshow-viewport" in resp.text
-    assert 'id="sj-slideshow-style"' in resp.text
+    assert 'id="sj-modal"' in resp.text
+    assert "sl-cinematic-hero" in resp.text
+    assert 'id="sl-hero-film"' in resp.text
+    assert 'id="sl-hero-title"' in resp.text
+    assert "/static/css/homepage-cinematic.css" in resp.text
+    assert "/static/js/homepage-cinematic.js" in resp.text
+    assert "/static/videos/7507815-uhd_4096_2160_25fps.mp4" in resp.text
     assert 'id="hero-search-form"' in resp.text
     assert 'name="check_in"' in resp.text and 'name="check_out"' in resp.text
     assert 'name="guests"' in resp.text and 'name="property_type"' in resp.text
