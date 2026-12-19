@@ -277,6 +277,12 @@ def reset_password_submit(
         synchronize_session=False,
     )
     db.commit()
+    send_email(
+        user.email,
+        "Your StayLocal password was changed",
+        "Your StayLocal password has been reset. If you did not make this change, "
+        "please contact StayLocal support.",
+    )
     return RedirectResponse("/login?password_reset=1", status_code=303)
 
 
