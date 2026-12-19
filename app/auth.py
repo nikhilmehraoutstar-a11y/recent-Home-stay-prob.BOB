@@ -36,6 +36,12 @@ def verify_password(password: str, stored_hash: str) -> bool:
         return False
 
 
+
+def hash_password_reset_code(user_id: int, code: str) -> str:
+    """Hash a short-lived reset code with the application secret as a pepper."""
+    message = f"staylocal-password-reset:{user_id}:{code}".encode("utf-8")
+    return hmac.new(settings.secret_key.encode("utf-8"), message, hashlib.sha256).hexdigest()
+
 def create_session_token(user_id: int) -> str:
     return _serializer.dumps({"uid": user_id})
 

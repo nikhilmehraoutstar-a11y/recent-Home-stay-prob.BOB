@@ -14,8 +14,8 @@ from app.database import Base, get_db
 from app.main import app
 import app.main as main_module
 from app.csrf import CSRF_COOKIE_NAME
-from app.models import Booking, BookingPaymentEvent, Listing, Message, Review, User
-from app.routers import host as host_routes
+from app.models import Booking, BookingPaymentEvent, Listing, Message, PasswordResetCode, Review, User
+from app.routers import auth_routes, host as host_routes
 from app.seed import seed_initial_data
 from app.services.availability import expire_stale_booking_requests, is_listing_available, reserve_dates_for_booking
 from app.services.cloudinary_service import PhotoStorageError
@@ -1860,3 +1860,116 @@ def test_host_must_confirm_a_real_location_before_listing_creation(client: TestC
     )
     assert fallback.status_code == 400
     assert "default map center" in fallback.text
+
+
+def test_password_reset_email_code_resets_password_and_is_single_use(client: TestClient, monkeypatch):
+    sent = {}
+
+    def fake_send_email(to_email, subject, body):
+        sent.update({"to": to_email, "subject": subject, "body": body})
+        return True
+
+    monkeypatch.setattr(auth_routes, "send_email", fake_send_email)
+
+    page = client.get("/login")
+    assert page.status_code == 200
+    assert 'href="/forgot-password"' in page.text
+
+    response = client.post(
+        "/forgot-password",
+        data={"email": "guest@staylocal.test"},
+        follow_redirects=False,
+    )
+    assert response.status_code == 200
+    assert "If an account exists for this email" in response.text
+    assert sent["to"] == "guest@staylocal.test"
+    assert "StayLocal password reset code" in sent["subject"]
+
+    match = re.search(r"(?<!\d)(\d{8})(?!\d)", sent["body"])
+    assert match, "email should contain an 8-digit one-time code"
+    code = match.group(1)
+
+    reset = client.post(
+        "/reset-password",
+        data={
+            "email": "guest@staylocal.test",
+            "code": code,
+            "password": "new-password-456",
+            "confirm_password": "new-password-456",
+        },
+        follow_redirects=False,
+    )
+    assert reset.status_code == 303
+    assert reset.headers["location"] == "/login?password_reset=1"
+
+    # The same one-time code cannot be reused after a successful reset.
+    reused = client.post(
+        "/reset-password",
+        data={
+            "email": "guest@staylocal.test",
+            "code": code,
+            "password": "another-password-789",
+            "confirm_password": "another-password-789",
+        },
+        follow_redirects=False,
+    )
+    assert reused.status_code == 400
+    _login(client, "guest@staylocal.test", "new-password-456")
+
+
+def test_password_reset_does_not_reveal_unknown_email_accounts(client: TestClient, monkeypatch):
+    sent = []
+    monkeypatch.setattr(
+        auth_routes,
+        "send_email",
+        lambda to_email, subject, body: sent.append(to_email) or True,
+    )
+
+    known = client.post("/forgot-password", data={"email": "guest@staylocal.test"})
+    unknown = client.post("/forgot-password", data={"email": "not-registered@staylocal.test"})
+
+    generic_message = "If an account exists for this email"
+    assert known.status_code == 200
+    assert unknown.status_code == 200
+    assert generic_message in known.text
+    assert generic_message in unknown.text
+    assert sent == ["guest@staylocal.test"]
+
+
+def test_password_reset_code_locks_after_five_incorrect_attempts(client: TestClient, monkeypatch):
+    sent = {}
+
+    def fake_send_email(to_email, subject, body):
+        sent["body"] = body
+        return True
+
+    monkeypatch.setattr(auth_routes, "send_email", fake_send_email)
+    client.post("/forgot-password", data={"email": "guest@staylocal.test"})
+    actual_code = re.search(r"(?<!\d)(\d{8})(?!\d)", sent["body"]).group(1)
+    wrong_code = "00000000" if actual_code != "00000000" else "11111111"
+
+    for _ in range(5):
+        response = client.post(
+            "/reset-password",
+            data={
+                "email": "guest@staylocal.test",
+                "code": wrong_code,
+                "password": "new-password-456",
+                "confirm_password": "new-password-456",
+            },
+            follow_redirects=False,
+        )
+        assert response.status_code == 400
+
+    rejected = client.post(
+        "/reset-password",
+        data={
+            "email": "guest@staylocal.test",
+            "code": actual_code,
+            "password": "new-password-456",
+            "confirm_password": "new-password-456",
+        },
+        follow_redirects=False,
+    )
+    assert rejected.status_code == 400
+    _login(client, "guest@staylocal.test", "guest1234")

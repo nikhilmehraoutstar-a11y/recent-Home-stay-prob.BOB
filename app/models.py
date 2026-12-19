@@ -44,6 +44,18 @@ class User(Base):
     reviews = relationship("Review", back_populates="author", cascade="all, delete-orphan")
 
 
+class PasswordResetCode(Base):
+    __tablename__ = "password_reset_codes"
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    code_hash = Column(String(64), nullable=False)
+    created_at = Column(DateTime, nullable=False, default=datetime.utcnow, index=True)
+    expires_at = Column(DateTime, nullable=False, index=True)
+    failed_attempts = Column(Integer, nullable=False, default=0)
+    consumed_at = Column(DateTime, nullable=True, index=True)
+
+
 class Listing(Base):
     __tablename__ = "listings"
 
