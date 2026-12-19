@@ -3,7 +3,7 @@ import hmac
 import secrets
 from typing import Optional
 
-from fastapi import APIRouter, Depends, Form, Request
+from fastapi import APIRouter, BackgroundTasks, Depends, Form, Request
 from fastapi.responses import RedirectResponse
 from sqlalchemy.orm import Session
 
@@ -147,6 +147,7 @@ def forgot_password_page(request: Request):
 @router.post("/forgot-password")
 def forgot_password_submit(
     request: Request,
+    background_tasks: BackgroundTasks,
     email: str = Form(...),
     db: Session = Depends(get_db),
 ):
@@ -202,7 +203,12 @@ def forgot_password_submit(
                 "Your password will not change unless the code is used.\n\n"
                 "StayLocal Support"
             )
-            send_email(user.email, "Your StayLocal password reset code", body)
+            background_tasks.add_task(
+                send_email,
+                user.email,
+                "Your StayLocal password reset code",
+                body,
+            )
         else:
             db.commit()
 
@@ -221,6 +227,7 @@ def forgot_password_submit(
 @router.post("/reset-password")
 def reset_password_submit(
     request: Request,
+    background_tasks: BackgroundTasks,
     email: str = Form(...),
     code: str = Form(...),
     password: str = Form(...),
@@ -277,7 +284,8 @@ def reset_password_submit(
         synchronize_session=False,
     )
     db.commit()
-    send_email(
+    background_tasks.add_task(
+        send_email,
         user.email,
         "Your StayLocal password was changed",
         "Your StayLocal password has been reset. If you did not make this change, "
