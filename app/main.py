@@ -53,11 +53,16 @@ async def security_and_rate_limit_middleware(request: Request, call_next):
     )
     if csrf_page_request:
         prepare_csrf_request(request, allow_issue=request.method in {"GET", "HEAD"})
-    if request.method == "POST" and request.url.path in ("/login", "/register"):
+    if request.method == "POST" and request.url.path in (
+        "/login", "/register", "/forgot-password", "/reset-password"
+    ):
         client_ip = request.client.host if request.client else "unknown"
         now = time.time()
         window = [t for t in _AUTH_RATE_BUCKETS[client_ip] if now - t < 60]
-        if len(window) >= 20:
+        limit = 5 if request.url.path == "/forgot-password" else (
+            10 if request.url.path == "/reset-password" else 20
+        )
+        if len(window) >= limit:
             return JSONResponse({"detail": "Too many attempts. Please wait a minute."}, status_code=429)
         window.append(now)
         _AUTH_RATE_BUCKETS[client_ip] = window
